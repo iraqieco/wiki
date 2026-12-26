@@ -1,0 +1,207 @@
+.wiki-wrapper {
+  display: flex;
+  align-items: flex-start;
+  max-width: 1380px;
+  margin: 0 auto;
+  min-height: calc(100vh - 60px);
+}
+
+.sidebar {
+  width: 255px;
+  padding: 16px 14px;
+  border-left: 1px solid var(--border-light);
+  background: var(--bg-page);
+  flex-shrink: 0;
+  position: sticky;
+  top: 60px;
+  max-height: calc(100vh - 60px);
+  overflow-y: auto;
+}
+
+.sidebar-section { margin-bottom: 16px; }
+
+.sidebar-title {
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+}
+
+.sidebar ul { list-style: none; padding: 0; margin: 0; }
+.sidebar li { margin-bottom: 3px; }
+
+.sidebar a {
+  color: var(--link-color);
+  text-decoration: none;
+  font-size: 13.5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 6px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.sidebar a:hover, .sidebar a.active {
+  background: #e2e8f0;
+  font-weight: bold;
+}
+
+.count-pill {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  background: #eaecf0;
+  padding: 1px 6px;
+  border-radius: 10px;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg-content);
+  border-left: 1px solid var(--border-color);
+  border-right: 1px solid var(--border-color);
+  padding: 22px 26px;
+}
+
+.wiki-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 16px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tab-group { display: flex; gap: 4px; margin-bottom: -1px; flex-wrap: wrap; }
+
+.wiki-tab {
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  background: transparent;
+  color: var(--link-color);
+  font-size: 13.5px;
+  cursor: pointer;
+  border-radius: 2px 2px 0 0;
+}
+
+.wiki-tab:hover { background: #f1f4f8; }
+
+.wiki-tab.active {
+  background: #fff;
+  border-color: var(--border-color);
+  border-bottom: 1px solid #fff;
+  color: var(--text-main);
+  font-weight: bold;
+}
+
+.btn-back-tab {
+  background: #eef6f0;
+  color: var(--header-green);
+  border: 1px solid #b7d7c2;
+  border-bottom: none;
+  font-weight: bold;
+}
+
+.db-banner {
+  background: #eef6f0;
+  border: 1px solid #b7d7c2;
+  padding: 8px 12px;
+  font-size: 13px;
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kingdom-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 15px;
+}
+
+.portal-box { border: 1px solid var(--border-color); background: var(--bg-page); }
+
+.portal-header {
+  background: var(--taxobox-header);
+  padding: 8px 12px;
+  font-weight: bold;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+}
+
+.portal-body { padding: 10px 12px; background: #fff; }
+
+.portal-body a {
+  display: flex;
+  justify-content: space-between;
+  color: var(--link-color);
+  text-decoration: none;
+  padding: 5px 0;
+  border-bottom: 1px dashed var(--border-light);
+}
+.portal-body a:hover { text-decoration: underline; }
+
+.table-responsive { width: 100%; overflow-x: auto; }
+
+.wiki-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.wiki-table th, .wiki-table td {
+  border: 1px solid var(--border-color);
+  padding: 8px 10px;
+  text-align: right;
+  vertical-align: middle;
+}
+
+.wiki-table th { background: var(--bg-page); white-space: nowrap; }
+.wiki-table tr:hover { background: #f1f4f8; }
+.wiki-link { color: var(--link-color); text-decoration: none; font-weight: bold; cursor: pointer; }
+.wiki-link:hover { text-decoration: underline; }
+
+.thumb-cell { width: 64px; text-align: center !important; padding: 4px !important; }
+.list-thumb {
+  width: 54px;
+  height: 44px;
+  object-fit: cover;
+  border: 1px solid #ccc;
+  border-radius: 2px;
+  display: block;
+  margin: auto;
+  background: #f4f4f4;
+}
+
+.pagination {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+
+.page-btn {
+  padding: 5px 11px;
+  border: 1px solid var(--border-color);
+  background: #fff;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.page-btn.active {
+  background: var(--header-green);
+  color: #fff;
+  border-color: var(--header-green);
+  font-weight: bold;
+}
