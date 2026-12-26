@@ -178,9 +178,21 @@ const WikiDB = {
     return map[g.toLowerCase()] || g;
   },
 
+  async insertSpecies(payload) {
+    const client = this.getClient();
+    const table = localStorage.getItem("sb_table") || DEFAULT_TABLE_NAME;
+    await this.restoreSession();
+    if (!client || !currentAuthUser) throw new Error("يجب تسجيل الدخول أولاً.");
+    const { data, error } = await client.from(table).insert([payload]).select().single();
+    if (error) throw error;
+    await this.init(null, true);
+    return data;
+  },
+
   async updateSpecies(id, payload) {
     const client = this.getClient();
     const table = localStorage.getItem("sb_table") || DEFAULT_TABLE_NAME;
+    await this.restoreSession();
     if (!client || !currentAuthUser) throw new Error("يجب تسجيل الدخول أولاً.");
     const { error } = await client.from(table).update(payload).eq("id", id);
     if (error) throw error;
@@ -190,6 +202,7 @@ const WikiDB = {
   async deleteSpecies(id) {
     const client = this.getClient();
     const table = localStorage.getItem("sb_table") || DEFAULT_TABLE_NAME;
+    await this.restoreSession();
     if (!client || !currentAuthUser) throw new Error("يجب تسجيل الدخول أولاً.");
     const { error } = await client.from(table).delete().eq("id", id);
     if (error) throw error;
