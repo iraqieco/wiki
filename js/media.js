@@ -7,13 +7,19 @@ const WikiMedia = {
   GOOD_REGEX: /(portrait|close-?up|macro|wildlife|wild|perched|standing|feeding|head|face|in_situ)/i,
 
   async getSpeciesMedia(sp) {
-    if (sp.image_url) {
+    const dbImage = sp && sp.image_url ? String(sp.image_url).trim() : "";
+    if (dbImage) {
+      const credit = sp.image_credit && String(sp.image_credit).trim()
+        ? String(sp.image_credit).trim()
+        : "عراقي إيكو";
       return {
-        url: sp.image_url,
+        url: dbImage,
         sourceName: "قاعدة البيانات",
-        credit: sp.image_credit || "صورة موثقة من قاعدة البيانات",
-        pageUrl: sp.image_source_url || sp.image_url,
-        licenseShort: "قاعدة البيانات",
+        credit,
+        pageUrl: sp.image_source_url && String(sp.image_source_url).trim()
+          ? String(sp.image_source_url).trim()
+          : dbImage,
+        licenseShort: "عراقي إيكو",
         isPD: false
       };
     }
@@ -65,7 +71,7 @@ const WikiMedia = {
           const artist = this.stripHtml(meta.Artist ? meta.Artist.value : UNDEFINED_LABEL).replace(/\s+/g, " ").trim() || UNDEFINED_LABEL;
           const isPD = /public domain|cc0|pd-/i.test(licenseShort);
 
-          const candidate = {
+          candidates.push({
             url,
             sourceName: "Wikimedia Commons",
             credit: `Wikimedia Commons (${artist}), ${licenseShort}`,
@@ -73,8 +79,7 @@ const WikiMedia = {
             licenseShort,
             isPD,
             score: this.scoreSubject(combinedText, false, isPD, info.width || 0, info.height || 0)
-          };
-          candidates.push(candidate);
+          });
         }
 
         if (candidates.length > 0) {
