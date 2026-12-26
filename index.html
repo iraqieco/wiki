@@ -1082,7 +1082,7 @@ async function loadSpecimenMedia(sp) {
   if (!mediaContainer) return;
 
   if (sp.image_url) {
-    const creditText = sp.image_credit || "صورة موثقة من قاعدة البيانات";
+    const creditText = sp.image_credit || "صورة بواسطة: عراقي إيكو";
     const sourceLink = sp.image_source_url || sp.image_url;
     mediaContainer.innerHTML = `
       <img src="${sp.image_url}" alt="${sp.arabic_name}">
