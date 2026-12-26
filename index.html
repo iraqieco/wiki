@@ -3,92 +3,898 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>دليل الطيور العراقية</title>
+  <title>موسوعة الكائنات الحية في العراق</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f0f4f1; color: #1b2620; margin: 0; padding: 20px; }
-    .container { max-width: 1000px; margin: auto; }
-    header { background: #1b4332; color: white; padding: 20px; border-radius: 10px; text-align: center; margin-bottom: 20px; }
-    .controls { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-    input, select { padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; flex: 1; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; }
-    .card { background: white; padding: 18px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); border-right: 5px solid #2d6a4f; }
-    .card h2 { margin: 0 0 5px 0; font-size: 20px; color: #1b4332; }
-    .sci { font-style: italic; color: #555; font-size: 15px; display: block; margin-bottom: 10px; direction: ltr; text-align: right; }
-    .badges { margin-bottom: 10px; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 5px; font-size: 13px; font-weight: bold; color: white; background: #52b788; margin-left: 5px; }
-    .badge.EX { background: #000000; }
-    .badge.CR { background: #d00000; }
-    .badge.EN { background: #e85d04; }
-    .badge.VU { background: #f48c06; }
-    .badge.NT { background: #6a994e; }
-    .badge.LC { background: #2d6a4f; }
-    p { line-height: 1.6; font-size: 15px; margin: 0; color: #333; }
-    .count { margin-bottom: 10px; font-weight: bold; color: #1b4332; }
+    :root {
+      --bg-page: #f8f9fa;
+      --bg-content: #ffffff;
+      --border-color: #a2a9b1;
+      --border-light: #eaecf0;
+      --link-color: #3366cc;
+      --link-hover: #2a4b8d;
+      --header-green: #1b4332;
+      --taxobox-header: #d8e8dc;
+      --text-main: #202122;
+      --text-muted: #54595d;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      line-height: 1.65;
+    }
+
+    .topbar {
+      background: var(--bg-content);
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      background: var(--header-green);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: bold;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      max-width: 450px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 2px;
+      font-size: 14.5px;
+    }
+
+    .search-box input:focus {
+      outline: 2px solid var(--link-color);
+      border-color: var(--link-color);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-action {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      padding: 7px 11px;
+      border-radius: 2px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+    .btn-action:hover { background: #eaecf0; }
+
+    .btn-export {
+      background: var(--header-green);
+      color: #fff;
+      border: 1px solid var(--header-green);
+    }
+    .btn-export:hover { background: #2d6a4f; }
+
+    .wiki-wrapper {
+      display: flex;
+      max-width: 1350px;
+      margin: 0 auto;
+      min-height: calc(100vh - 60px);
+    }
+
+    .sidebar {
+      width: 245px;
+      padding: 20px 15px;
+      border-left: 1px solid var(--border-light);
+      background: var(--bg-page);
+      flex-shrink: 0;
+    }
+
+    .sidebar-section { margin-bottom: 20px; }
+
+    .sidebar-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+    }
+
+    .sidebar ul { list-style: none; padding: 0; margin: 0; }
+    .sidebar li { margin-bottom: 4px; }
+
+    .sidebar a {
+      color: var(--link-color);
+      text-decoration: none;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 6px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .sidebar a:hover, .sidebar a.active {
+      background: #eaecf0;
+      text-decoration: underline;
+    }
+
+    .count-pill { font-size: 12px; color: var(--text-muted); }
+
+    .main-content {
+      flex: 1;
+      background: var(--bg-content);
+      border-left: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      padding: 25px 30px;
+    }
+
+    .db-banner {
+      background: #eef6f0;
+      border: 1px solid #b7d7c2;
+      padding: 8px 12px;
+      font-size: 13px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .article-header {
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 16px;
+      padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .article-header h1 {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      font-size: 28px;
+      font-weight: normal;
+      margin: 0;
+    }
+
+    .breadcrumb {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .breadcrumb span { color: var(--link-color); cursor: pointer; }
+    .breadcrumb span:hover { text-decoration: underline; }
+
+    .infobox {
+      float: left;
+      width: 305px;
+      margin: 0 20px 15px 0;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-page);
+      font-size: 13.5px;
+      border-collapse: collapse;
+    }
+
+    .infobox th {
+      background-color: var(--taxobox-header);
+      text-align: center;
+      padding: 7px 10px;
+      font-size: 15px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .infobox td {
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: top;
+    }
+
+    .infobox .img-cell { text-align: center; background: #fff; padding: 10px; }
+
+    .infobox img {
+      max-width: 100%;
+      max-height: 240px;
+      border: 1px solid #ddd;
+      display: block;
+      margin: 0 auto 6px auto;
+    }
+
+    .img-caption {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 8px;
+      text-align: right;
+    }
+
+    .btn-img-source {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 12px;
+      background: var(--bg-page);
+      color: var(--link-color);
+      border: 1px solid var(--border-color);
+      border-radius: 2px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-img-source:hover { background: #eaecf0; text-decoration: underline; }
+
+    .status-box { text-align: center; padding: 8px; background: #fff; }
+
+    .iucn-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      color: #fff;
+      font-weight: bold;
+      font-size: 12px;
+    }
+    .EX { background: #000000; }
+    .EW { background: #3d1e6d; }
+    .CR { background: #d00000; }
+    .EN { background: #e85d04; }
+    .VU { background: #f48c06; }
+    .NT { background: #6a994e; }
+    .LC { background: #2d6a4f; }
+    .DD { background: #6c757d; }
+
+    .article-body h2 {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      font-size: 21px;
+      font-weight: normal;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 3px;
+      margin-top: 24px;
+    }
+
+    .article-body p {
+      font-size: 15.5px;
+      margin-bottom: 14px;
+      text-align: justify;
+    }
+
+    .kingdom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 15px;
+    }
+
+    .portal-box { border: 1px solid var(--border-color); background: var(--bg-page); }
+
+    .portal-header {
+      background: var(--taxobox-header);
+      padding: 8px 12px;
+      font-weight: bold;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .portal-body { padding: 12px; background: #fff; }
+
+    .portal-body a {
+      display: block;
+      color: var(--link-color);
+      text-decoration: none;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border-light);
+    }
+    .portal-body a:hover { text-decoration: underline; }
+
+    .wiki-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      font-size: 14.5px;
+    }
+    .wiki-table th, .wiki-table td {
+      border: 1px solid var(--border-color);
+      padding: 8px 10px;
+      text-align: right;
+    }
+    .wiki-table th { background: var(--bg-page); }
+    .wiki-table tr:hover { background: #f1f4f8; }
+    .wiki-link { color: var(--link-color); text-decoration: none; font-weight: bold; cursor: pointer; }
+    .wiki-link:hover { text-decoration: underline; }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+    }
+    .modal-content {
+      background: #fff;
+      padding: 20px;
+      border: 1px solid var(--border-color);
+      max-width: 520px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+    .form-group input, .form-group select { width: 100%; padding: 8px; border: 1px solid var(--border-color); font-size: 14px; }
+    .btn-primary {
+      background: var(--header-green);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    @media (max-width: 850px) {
+      .wiki-wrapper { flex-direction: column; }
+      .sidebar { width: 100%; border-left: none; border-bottom: 1px solid var(--border-color); }
+      .infobox { float: none; width: 100%; margin: 0 0 15px 0; }
+      .main-content { padding: 15px; }
+    }
   </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <h1>قاعدة بيانات الطيور العراقية</h1>
+
+  <header class="topbar">
+    <div class="brand" onclick="showHome()">
+      <div class="brand-logo">ع</div>
+      <div>
+        <span class="brand-title">موسوعة الكائنات الحية في العراق</span>
+        <span class="brand-sub">المشروع التوثيقي للتنوع الأحيائي العراقي</span>
+      </div>
+    </div>
+
+    <div class="search-box">
+      <input type="text" id="globalSearch" placeholder="ابحث في الموسوعة (الاسم العربي، العلمي، الفصيلة)..." oninput="handleSearch(this.value)">
+    </div>
+
+    <div class="top-actions">
+      <button class="btn-action btn-export" onclick="exportDatabaseToJson()" title="تحويل جميع بيانات القاعدة الحالية إلى ملف JSON">⬇️ تصدير JSON</button>
+      <button class="btn-action" onclick="openModal()">⚙️ إعدادات القاعدة</button>
+    </div>
   </header>
 
-  <div class="controls">
-    <input type="text" id="search" placeholder="ابحث بالاسم العربي، الاسم العلمي، أو الوصف...">
-    <select id="statusFilter">
-      <option value="">جميع حالات الحفظ</option>
-      <option value="LC">غير مهدد (LC)</option>
-      <option value="NT">قريب من التهديد (NT)</option>
-      <option value="VU">معرض للخطر (VU)</option>
-      <option value="EN">مهدد بالانقراض (EN)</option>
-      <option value="CR">مهدد بخطر انقراض أقصى (CR)</option>
-      <option value="EX">منقرض (EX)</option>
-    </select>
+  <div class="wiki-wrapper">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">التنقل</div>
+        <ul>
+          <li><a onclick="showHome()">الصفحة الرئيسية</a></li>
+          <li><a onclick="showAllList()">جميع الكائنات المسجلة <span class="count-pill" id="totalCount">0</span></a></li>
+        </ul>
+      </div>
+      <div id="taxonomyMenu"></div>
+    </aside>
+
+    <main class="main-content" id="mainView">
+      <p>جاري تحميل بيانات الموسوعة من قاعدة البيانات...</p>
+    </main>
   </div>
 
-  <div class="count" id="count">جاري التحميل...</div>
-  <div class="grid" id="birdsList"></div>
-</div>
+  <div class="modal" id="dbModal">
+    <div class="modal-content">
+      <h3 style="margin-top:0; border-bottom:1px solid #ccc; padding-bottom:8px;">إعدادات الاتصال بقاعدة البيانات (Supabase)</h3>
+      <p style="font-size:13px; color:#54595d;">أدخل رابط ومفتاح مشروعك لجلب الكائنات تلقائياً (يدعم جلب آلاف السجلات دفعة واحدة وتحويلها إلى ملف JSON).</p>
+      
+      <div class="form-group">
+        <label>رابط المشروع (Supabase URL):</label>
+        <input type="text" id="sbUrl" placeholder="https://xxxx.supabase.co">
+      </div>
+      <div class="form-group">
+        <label>مفتاح الوصول العام (Anon Key):</label>
+        <input type="text" id="sbKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6...">
+      </div>
+      <div class="form-group">
+        <label>اسم الجدول (Table Name):</label>
+        <input type="text" id="sbTable" value="species">
+      </div>
+      <div class="form-group">
+        <label>صيغة ملف JSON عند التصدير:</label>
+        <select id="exportFormat">
+          <option value="normalized">صيغة الموسوعة الموحدة (متوافقة مع الموقع مباشرة)</option>
+          <option value="raw">الصيغة الخام المطابقة لأعمدة قاعدة البيانات تماماً</option>
+        </select>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:15px;">
+        <button class="btn-action" onclick="closeModal()">إغلاق</button>
+        <button class="btn-primary" onclick="saveDbConfig()">حفظ وجلب البيانات</button>
+      </div>
+    </div>
+  </div>
 
 <script>
-let allBirds = [];
+const DEFAULT_SUPABASE_URL = "";
+const DEFAULT_SUPABASE_KEY = "";
+const DEFAULT_TABLE_NAME = "species";
 
-fetch('birds.json')
-  .then(res => res.json())
-  .then(data => {
-    allBirds = data;
-    render(allBirds);
+const FALLBACK_DATA = [
+  {
+    id: 1,
+    arabic_name: "النعام الشائع",
+    scientific_name: "Struthio camelus",
+    kingdom: "الحيوانات",
+    taxon_group: "الطيور",
+    family: "النعاميات",
+    genus: "Struthio",
+    status: "EX",
+    image_url: "",
+    image_credit: "",
+    image_source_url: "",
+    description: "يتبع للفصيلة النعاميات وهو منقرض محلياً في العراق."
+  }
+];
+
+let allSpecies = [];
+let rawDbRecords = [];
+let dataSourceInfo = "بيانات تجريبية";
+const imageCache = {};
+
+async function initData() {
+  const url = localStorage.getItem('sb_url') || DEFAULT_SUPABASE_URL;
+  const key = localStorage.getItem('sb_key') || DEFAULT_SUPABASE_KEY;
+  const table = localStorage.getItem('sb_table') || DEFAULT_TABLE_NAME;
+
+  if (url && key && window.supabase) {
+    try {
+      document.getElementById('mainView').innerHTML = `<p>جاري الاتصال بقاعدة البيانات <strong>${table}</strong> وجلب جميع السجلات...</p>`;
+      const client = window.supabase.createClient(url, key);
+
+      let fetchedAll = [];
+      let from = 0;
+      const step = 1000;
+      let keepFetching = true;
+
+      while (keepFetching) {
+        const { data, error } = await client
+          .from(table)
+          .select('*')
+          .range(from, from + step - 1);
+
+        if (error) throw error;
+        if (data && data.length > 0) {
+          fetchedAll = fetchedAll.concat(data);
+          from += step;
+          if (data.length < step) keepFetching = false;
+        } else {
+          keepFetching = false;
+        }
+      }
+
+      if (fetchedAll.length > 0) {
+        rawDbRecords = fetchedAll;
+        allSpecies = normalizeData(fetchedAll);
+        dataSourceInfo = `متصل بقاعدة البيانات (${table}) — ${allSpecies.length} سجل`;
+        buildSidebar();
+        showHome();
+        return;
+      }
+    } catch (e) {
+      console.error("خطأ في جلب البيانات من Supabase:", e);
+      alert("تعذر الاتصال بقاعدة البيانات أو الجدول فارغ. تأكد من الرابط والمفتاح وصلاحيات القراءة (RLS).");
+    }
+  }
+
+  try {
+    const res = await fetch('species.json');
+    if (res.ok) {
+      const jsonData = await res.json();
+      rawDbRecords = jsonData;
+      allSpecies = normalizeData(jsonData);
+      dataSourceInfo = `ملف محلي (species.json) — ${allSpecies.length} سجل`;
+      buildSidebar();
+      showHome();
+      return;
+    }
+  } catch (e) {
+    console.warn("لا يوجد ملف species.json محلي.");
+  }
+
+  rawDbRecords = FALLBACK_DATA;
+  allSpecies = normalizeData(FALLBACK_DATA);
+  dataSourceInfo = "بيانات تجريبية (يرجى ربط قاعدة البيانات أو رفع species.json)";
+  buildSidebar();
+  showHome();
+}
+
+function normalizeData(rows) {
+  return rows.map((r, idx) => {
+    const arName = r.arabic_name || r.name_ar || r.ar_name || r.name || r.title || "غير مسمى";
+    const sciName = r.scientific_name || r.sci_name || r.latin_name || r.species || "";
+    const desc = r.description || r.desc || r.bio || r.notes || r.summary || "";
+    const rawKingdom = r.kingdom || r.kingdom_ar || "الحيوانات";
+    const rawGroup = r.taxon_group || r.class_name || r.class || r.group || r.category || r.type || "غير مصنف";
+    const rawStatus = r.status || r.iucn || r.iucn_status || r.conservation_status || "LC";
+
+    return {
+      id: r.id !== undefined ? r.id : idx + 1,
+      arabic_name: String(arName).trim(),
+      scientific_name: String(sciName).trim(),
+      kingdom: mapKingdomName(String(rawKingdom).trim()),
+      taxon_group: mapGroupName(String(rawGroup).trim()),
+      family: r.family || r.family_ar || extractFamily(desc),
+      genus: r.genus || (sciName ? String(sciName).trim().split(' ')[0] : ""),
+      status: String(rawStatus).trim().toUpperCase() || "LC",
+      image_url: r.image_url || r.image || r.photo_url || r.img || "",
+      image_credit: r.image_credit || r.credit || r.attribution || "",
+      image_source_url: r.image_source_url || r.source_url || r.image_link || "",
+      description: String(desc).trim()
+    };
+  });
+}
+
+function mapKingdomName(k) {
+  const map = {
+    "animalia": "الحيوانات", "animals": "الحيوانات",
+    "plantae": "النباتات", "plants": "النباتات",
+    "fungi": "الفطريات", "protista": "الطلائعيات",
+    "monera": "البدائيات", "bacteria": "البدائيات"
+  };
+  return map[k.toLowerCase()] || k;
+}
+
+function mapGroupName(g) {
+  const map = {
+    "aves": "الطيور", "birds": "الطيور",
+    "mammalia": "الثدييات", "mammals": "الثدييات",
+    "reptilia": "الزواحف", "reptiles": "الزواحف",
+    "amphibia": "البرمائيات", "amphibians": "البرمائيات",
+    "pisces": "الأسماك", "actinopterygii": "الأسماك", "fish": "الأسماك",
+    "insecta": "الحشرات", "insects": "الحشرات",
+    "arachnida": "العنكبيات",
+    "magnoliopsida": "النباتات الزهرية", "liliopsida": "النباتات الزهرية"
+  };
+  return map[g.toLowerCase()] || g;
+}
+
+function extractFamily(desc) {
+  const m = desc.match(/يتبع للفصيلة\s+([^\s،.]+)/);
+  return m ? m[1] : "";
+}
+
+function exportDatabaseToJson() {
+  if (!allSpecies || allSpecies.length === 0) {
+    alert("لا توجد بيانات لتصديرها حالياً.");
+    return;
+  }
+
+  const format = localStorage.getItem('export_format') || 'normalized';
+  const dataToExport = (format === 'raw') ? rawDbRecords : allSpecies;
+  const jsonString = JSON.stringify(dataToExport, null, 2);
+
+  const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'species.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function buildSidebar() {
+  document.getElementById('totalCount').textContent = allSpecies.length;
+  const tree = {};
+
+  allSpecies.forEach(sp => {
+    if (!tree[sp.kingdom]) tree[sp.kingdom] = {};
+    if (!tree[sp.kingdom][sp.taxon_group]) tree[sp.kingdom][sp.taxon_group] = 0;
+    tree[sp.kingdom][sp.taxon_group]++;
   });
 
-function render(birds) {
-  const list = document.getElementById('birdsList');
-  document.getElementById('count').textContent = `العدد المعروض: ${birds.length} نوع`;
-  list.innerHTML = birds.map(b => `
-    <div class="card">
-      <h2>${b.arabic_name}</h2>
-      <span class="sci">${b.scientific_name} (الجنس: ${b.genus})</span>
-      <div class="badges">
-        <span class="badge ${b.status}">${b.status}</span>
-      </div>
-      <p>${b.description}</p>
+  const menuDiv = document.getElementById('taxonomyMenu');
+  let html = '';
+
+  for (const [kingdom, groups] of Object.entries(tree)) {
+    html += `<div class="sidebar-section"><div class="sidebar-title">مملكة ${kingdom}</div><ul>`;
+    for (const [grp, count] of Object.entries(groups)) {
+      html += `<li><a onclick="showGroup('${escapeHtml(kingdom)}', '${escapeHtml(grp)}')"><span>${grp}</span><span class="count-pill">${count}</span></a></li>`;
+    }
+    html += `</ul></div>`;
+  }
+  menuDiv.innerHTML = html;
+}
+
+function showHome() {
+  const tree = {};
+  allSpecies.forEach(sp => {
+    if (!tree[sp.kingdom]) tree[sp.kingdom] = {};
+    if (!tree[sp.kingdom][sp.taxon_group]) tree[sp.kingdom][sp.taxon_group] = 0;
+    tree[sp.kingdom][sp.taxon_group]++;
+  });
+
+  let portalsHtml = '<div class="kingdom-grid">';
+  for (const [kingdom, groups] of Object.entries(tree)) {
+    const kTotal = Object.values(groups).reduce((a, b) => a + b, 0);
+    portalsHtml += `
+      <div class="portal-box">
+        <div class="portal-header"><span>مملكة ${kingdom}</span><span>${kTotal} نوع</span></div>
+        <div class="portal-body">
+          ${Object.entries(groups).map(([grp, cnt]) =>
+            `<a href="javascript:void(0)" onclick="showGroup('${escapeHtml(kingdom)}', '${escapeHtml(grp)}')">◂ قسم ${grp} (${cnt})</a>`
+          ).join('')}
+        </div>
+      </div>`;
+  }
+  portalsHtml += '</div>';
+
+  document.getElementById('mainView').innerHTML = `
+    <div class="db-banner">
+      <span><strong>حالة المصدر:</strong> ${dataSourceInfo}</span>
+      <button class="btn-action" style="padding:3px 9px; font-size:12px;" onclick="exportDatabaseToJson()">⬇️ تحميل نسخة JSON (${allSpecies.length} نوع)</button>
     </div>
+    <div class="article-header">
+      <h1>الصفحة الرئيسية</h1>
+      <span style="font-size:13px; color:var(--text-muted);">إجمالي الأنواع الموثقة: <strong>${allSpecies.length}</strong></span>
+    </div>
+    <p>مرحباً بك في <strong>موسوعة الكائنات الحية في العراق</strong>.</p>
+    <h2>بوابات الممالك والأقسام التصنيفية</h2>
+    ${portalsHtml}
+  `;
+}
+
+function showGroup(kingdom, group) {
+  const list = allSpecies.filter(s => s.kingdom === kingdom && s.taxon_group === group);
+  renderTableView(`مملكة ${kingdom} / ${group}`, list);
+}
+
+function showAllList() {
+  renderTableView("جميع الكائنات الحية المسجلة", allSpecies);
+}
+
+function handleSearch(query) {
+  const q = query.trim().toLowerCase();
+  if (!q) { showHome(); return; }
+  const results = allSpecies.filter(s =>
+    s.arabic_name.toLowerCase().includes(q) ||
+    s.scientific_name.toLowerCase().includes(q) ||
+    (s.family && s.family.toLowerCase().includes(q)) ||
+    s.description.toLowerCase().includes(q)
+  );
+  renderTableView(`نتائج البحث عن: "${query}"`, results);
+}
+
+function renderTableView(title, list) {
+  const rowsHtml = list.map((sp, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><a class="wiki-link" onclick="showArticle(${JSON.stringify(sp.id).replace(/"/g, '&quot;')})">${sp.arabic_name}</a></td>
+      <td style="direction:ltr; text-align:left; font-style:italic;">${sp.scientific_name}</td>
+      <td>${sp.taxon_group}</td>
+      <td><span class="iucn-badge ${sp.status}">${sp.status}</span></td>
+    </tr>
   `).join('');
+
+  document.getElementById('mainView').innerHTML = `
+    <div class="breadcrumb"><span onclick="showHome()">الرئيسية</span> &laquo; ${title}</div>
+    <div class="article-header">
+      <h1>${title}</h1>
+      <span style="font-size:13px; color:var(--text-muted);">العدد: ${list.length}</span>
+    </div>
+    ${list.length === 0 ? '<p>لا توجد نتائج مطابقة.</p>' : `
+    <table class="wiki-table">
+      <thead>
+        <tr>
+          <th style="width:50px;">#</th>
+          <th>الاسم العربي</th>
+          <th style="text-align:left;">الاسم العلمي</th>
+          <th>القسم</th>
+          <th>حالة الحفظ</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>`}
+  `;
 }
 
-function filterBirds() {
-  const q = document.getElementById('search').value.toLowerCase();
-  const st = document.getElementById('statusFilter').value;
-  const filtered = allBirds.filter(b => {
-    const matchText = b.arabic_name.includes(q) || 
-                      b.scientific_name.toLowerCase().includes(q) || 
-                      b.description.includes(q);
-    const matchStatus = st === '' || b.status === st;
-    return matchText && matchStatus;
-  });
-  render(filtered);
+async function showArticle(id) {
+  const sp = allSpecies.find(s => s.id === id);
+  if (!sp) return;
+
+  const statusLabels = {
+    EX: "منقرض (EX)", EW: "منقرض في البرية (EW)", CR: "مهدد بخطر انقراض أقصى (CR)",
+    EN: "مهدد بالانقراض (EN)", VU: "معرض للخطر (VU)", NT: "قريب من التهديد (NT)",
+    LC: "غير مهدد (LC)", DD: "نقص البيانات (DD)"
+  };
+
+  document.getElementById('mainView').innerHTML = `
+    <div class="breadcrumb">
+      <span onclick="showHome()">الرئيسية</span> &laquo;
+      <span onclick="showGroup('${escapeHtml(sp.kingdom)}', '${escapeHtml(sp.taxon_group)}')">${sp.taxon_group}</span> &laquo;
+      ${sp.arabic_name}
+    </div>
+    <div class="article-header">
+      <h1>${sp.arabic_name}</h1>
+      <span style="font-style:italic; color:var(--text-muted); font-size:17px;">${sp.scientific_name}</span>
+    </div>
+    <table class="infobox">
+      <tr><th colspan="2">${sp.arabic_name}</th></tr>
+      <tr><td colspan="2" class="img-cell" id="taxoboxMedia"><div style="padding:20px; color:#666; font-size:13px;">جاري البحث عن صورة موثقة...</div></td></tr>
+      <tr><th colspan="2">حالة الحفظ</th></tr>
+      <tr><td colspan="2" class="status-box"><span class="iucn-badge ${sp.status}">${statusLabels[sp.status] || sp.status}</span></td></tr>
+      <tr><th colspan="2">التصنيف العلمي</th></tr>
+      <tr><td><strong>المملكة:</strong></td><td>${sp.kingdom}</td></tr>
+      <tr><td><strong>القسم / الطائفة:</strong></td><td>${sp.taxon_group}</td></tr>
+      ${sp.family ? `<tr><td><strong>الفصيلة:</strong></td><td>${sp.family}</td></tr>` : ''}
+      ${sp.genus ? `<tr><td><strong>الجنس:</strong></td><td style="font-style:italic;">${sp.genus}</td></tr>` : ''}
+      <tr><th colspan="2">الاسم العلمي</th></tr>
+      <tr><td colspan="2" style="text-align:center; font-style:italic; direction:ltr;">${sp.scientific_name}</td></tr>
+    </table>
+    <div class="article-body">
+      <p><strong>${sp.arabic_name}</strong> (الاسم العلمي: <em>${sp.scientific_name}</em>) هو نوع من الكائنات الحية المسجلة في العراق ضمن قسم <strong>${sp.taxon_group}</strong>.</p>
+      <h2>الوصف والبيئة</h2>
+      <p>${sp.description}</p>
+    </div>
+    <div style="clear:both;"></div>
+  `;
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  loadSpecimenMedia(sp);
 }
 
-document.getElementById('search').addEventListener('input', filterBirds);
-document.getElementById('statusFilter').addEventListener('change', filterBirds);
+async function loadSpecimenMedia(sp) {
+  const mediaContainer = document.getElementById('taxoboxMedia');
+  if (!mediaContainer) return;
+
+  if (sp.image_url) {
+    const creditText = sp.image_credit || "صورة موثقة من قاعدة البيانات";
+    const sourceLink = sp.image_source_url || sp.image_url;
+    mediaContainer.innerHTML = `
+      <img src="${sp.image_url}" alt="${sp.arabic_name}">
+      <div class="img-caption">${creditText}</div>
+      <a href="${sourceLink}" target="_blank" rel="noopener" class="btn-img-source">🔗 رابط الصورة والمصدر</a>
+    `;
+    return;
+  }
+
+  if (imageCache[sp.scientific_name]) {
+    renderWikimediaResult(mediaContainer, imageCache[sp.scientific_name], sp.arabic_name);
+    return;
+  }
+
+  const result = await fetchWikimediaImage(sp.scientific_name);
+  imageCache[sp.scientific_name] = result;
+  renderWikimediaResult(mediaContainer, result, sp.arabic_name);
+}
+
+function renderWikimediaResult(container, media, altText) {
+  if (!container) return;
+  if (!media || !media.url) {
+    container.innerHTML = `<div style="padding:15px; color:#777; font-size:12.5px;">لا تتوفر صورة حرة لهذا النوع حالياً.</div>`;
+    return;
+  }
+  container.innerHTML = `
+    <img src="${media.url}" alt="${altText}">
+    <div class="img-caption">${media.credit}</div>
+    <a href="${media.pageUrl}" target="_blank" rel="noopener" class="btn-img-source">🔗 رابط الصورة (${media.licenseShort})</a>
+  `;
+}
+
+async function fetchWikimediaImage(sciName) {
+  if (!sciName) return null;
+  try {
+    const endpoint = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(sciName)}&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=500&format=json&origin=*`;
+    const response = await fetch(endpoint);
+    const data = await response.json();
+    if (!data.query || !data.query.pages) return null;
+
+    const candidates = [];
+    for (const page of Object.values(data.query.pages)) {
+      if (!page.imageinfo || !page.imageinfo[0]) continue;
+      const info = page.imageinfo[0];
+      const thumbUrl = info.thumburl || info.url;
+      if (!thumbUrl || !/\.(jpg|jpeg|png|webp)$/i.test(thumbUrl)) continue;
+
+      const meta = info.extmetadata || {};
+      const licenseShort = meta.LicenseShortName ? meta.LicenseShortName.value : "Wikimedia Commons";
+      const cleanArtist = stripHtml(meta.Artist ? meta.Artist.value : "غير محدد").trim() || "غير محدد";
+      const isPublicDomain = /public domain|cc0|pd-/i.test(licenseShort);
+
+      candidates.push({
+        url: thumbUrl,
+        pageUrl: info.descriptionurl || info.url,
+        licenseShort,
+        isPD: isPublicDomain,
+        credit: `Wikimedia Commons (${cleanArtist}), ${licenseShort}`
+      });
+    }
+
+    if (candidates.length === 0) return null;
+    return candidates.find(c => c.isPD) || candidates[0];
+  } catch (err) {
+    console.error("Wikimedia API error:", err);
+    return null;
+  }
+}
+
+function stripHtml(html) {
+  const tmp = document.createElement("div");
+  tmp.innerHTML = html;
+  return tmp.textContent || tmp.innerText || "";
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/'/g, "\\'");
+}
+
+function openModal() {
+  document.getElementById('sbUrl').value = localStorage.getItem('sb_url') || DEFAULT_SUPABASE_URL;
+  document.getElementById('sbKey').value = localStorage.getItem('sb_key') || DEFAULT_SUPABASE_KEY;
+  document.getElementById('sbTable').value = localStorage.getItem('sb_table') || DEFAULT_TABLE_NAME;
+  document.getElementById('exportFormat').value = localStorage.getItem('export_format') || 'normalized';
+  document.getElementById('dbModal').style.display = 'flex';
+}
+
+function closeModal() { document.getElementById('dbModal').style.display = 'none'; }
+
+function saveDbConfig() {
+  localStorage.setItem('sb_url', document.getElementById('sbUrl').value.trim());
+  localStorage.setItem('sb_key', document.getElementById('sbKey').value.trim());
+  localStorage.setItem('sb_table', document.getElementById('sbTable').value.trim() || 'species');
+  localStorage.setItem('export_format', document.getElementById('exportFormat').value);
+  closeModal();
+  initData();
+}
+
+initData();
 </script>
 </body>
 </html>
