@@ -33,7 +33,6 @@
 
 .modal-header h3 { margin: 0; font-size: 17px; }
 
-/* زر إغلاق أحمر ✕ */
 .btn-close-red {
   background: var(--danger-red);
   color: #fff;
@@ -91,6 +90,64 @@
   box-shadow: 0 3px 10px rgba(0,0,0,0.2);
 }
 .toast-msg.show { display: block; }
+
+.drawer-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 240;
+}
+.drawer-backdrop.open { display: block; }
+
+.admin-drawer {
+  position: fixed;
+  top: 0;
+  left: -340px;
+  width: 320px;
+  max-width: 90vw;
+  height: 100vh;
+  background: #fff;
+  border-right: 1px solid var(--border-color);
+  box-shadow: 4px 0 18px rgba(0, 0, 0, 0.18);
+  z-index: 260;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: left 0.22s ease;
+}
+.admin-drawer.open { left: 0; }
+
+.admin-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-light);
+  padding-bottom: 10px;
+}
+.admin-drawer-header h3 { margin: 0; font-size: 16px; }
+
+.admin-user-box {
+  background: #eef6f0;
+  border: 1px solid #b7d7c2;
+  color: var(--header-green);
+  padding: 8px 10px;
+  border-radius: 3px;
+  font-size: 12.5px;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.admin-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.admin-actions button {
+  width: 100%;
+  text-align: right;
+}
 
 @media (max-width: 900px) {
   .article-layout { grid-template-columns: 1fr; }
