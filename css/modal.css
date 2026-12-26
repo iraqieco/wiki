@@ -1,0 +1,114 @@
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+}
+
+.modal.open { display: flex; }
+
+.modal-content {
+  background: #fff;
+  padding: 20px;
+  border: 1px solid var(--border-color);
+  max-width: 540px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.modal-header h3 { margin: 0; font-size: 17px; }
+
+/* زر إغلاق أحمر ✕ */
+.btn-close-red {
+  background: var(--danger-red);
+  color: #fff;
+  border: none;
+  width: 30px;
+  height: 30px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 2px;
+  line-height: 1;
+}
+.btn-close-red:hover { background: #991b1b; }
+
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--border-color);
+  font-size: 14px;
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: var(--header-green);
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.btn-primary:hover { background: var(--header-green-hover); }
+
+.modal-footer {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+.toast-msg {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  background: #1b4332;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 3px;
+  font-size: 13.5px;
+  z-index: 500;
+  display: none;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+}
+.toast-msg.show { display: block; }
+
+@media (max-width: 900px) {
+  .article-layout { grid-template-columns: 1fr; }
+  .infobox { order: -1; }
+}
+
+@media (max-width: 768px) {
+  .btn-menu-toggle { display: inline-block; }
+  .wiki-wrapper { flex-direction: column; }
+  .sidebar {
+    display: none;
+    width: 100%;
+    position: static;
+    max-height: none;
+    border-left: none;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .sidebar.open { display: block; }
+  .main-content { padding: 14px; border-left: none; border-right: none; }
+  .search-box { order: 3; max-width: 100%; flex-basis: 100%; }
+}
