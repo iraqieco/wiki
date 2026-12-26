@@ -65,11 +65,7 @@ const WikiUI = {
         </div>
       </div>
       <div class="db-banner">
-        <span><strong>المصدر:</strong> ${WikiDB.escapeText(dataSourceInfo)}</span>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn-action" style="padding:3px 9px;font-size:12px;" onclick="WikiDB.exportToJson()">⬇️ JSON</button>
-          <button class="btn-action" style="padding:3px 9px;font-size:12px;" onclick="WikiSEO.downloadSitemap()">🗺️ Sitemap</button>
-        </div>
+        <span><strong>حالة الموسوعة:</strong> ${WikiDB.escapeText(dataSourceInfo)}</span>
       </div>
       <div class="article-header">
         <div class="article-header-right"><h1>موسوعة الكائنات الحية في العراق</h1></div>
@@ -208,8 +204,7 @@ const WikiUI = {
         <div class="more-menu-wrap">
           <button class="btn-more" onclick="WikiApp.toggleMoreMenu(event)" title="خيارات">⋮</button>
           <div class="more-dropdown" id="speciesMoreMenu">
-            <button onclick="WikiApp.openEditFlow(${JSON.stringify(sp.id)})">✏️ تعديل / حذف (للمخول)</button>
-            <button onclick="WikiApp.downloadSpecies(${JSON.stringify(sp.id)})">⬇️ تنزيل بيانات النوع</button>
+            ${currentAuthUser ? `<button onclick="WikiApp.openEditFlow(${JSON.stringify(sp.id)})">✏️ تعديل / حذف</button>` : `<button onclick="WikiApp.openEditFlow(${JSON.stringify(sp.id)})">🔐 دخول للتعديل / الحذف</button>`}
             <button onclick="WikiApp.shareSpecies(${JSON.stringify(sp.id)})">🔗 مشاركة الرابط</button>
           </div>
         </div>
