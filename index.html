@@ -195,7 +195,7 @@
       flex-wrap: wrap;
     }
 
-    .tab-group { display: flex; gap: 4px; margin-bottom: -1px; }
+    .tab-group { display: flex; gap: 4px; margin-bottom: -1px; flex-wrap: wrap; }
 
     .wiki-tab {
       padding: 7px 14px;
@@ -208,11 +208,21 @@
       border-radius: 2px 2px 0 0;
     }
 
+    .wiki-tab:hover { background: #f1f4f8; }
+
     .wiki-tab.active {
       background: #fff;
       border-color: var(--border-color);
       border-bottom: 1px solid #fff;
       color: var(--text-main);
+      font-weight: bold;
+    }
+
+    .btn-back-tab {
+      background: #eef6f0;
+      color: var(--header-green);
+      border: 1px solid #b7d7c2;
+      border-bottom: none;
       font-weight: bold;
     }
 
@@ -487,7 +497,7 @@
   <header class="topbar">
     <div style="display:flex; align-items:center; gap:8px;">
       <button class="btn-menu-toggle" onclick="toggleSidebar()">☰ الأقسام</button>
-      <div class="brand" onclick="showHome()">
+      <div class="brand" onclick="showHome(true)">
         <div class="brand-logo">ع</div>
         <div>
           <span class="brand-title">موسوعة الكائنات الحية في العراق</span>
@@ -497,7 +507,7 @@
     </div>
 
     <div class="search-box">
-      <input type="text" id="globalSearch" placeholder="ابحث بالاسم العربي، العلمي، أو الفصيلة..." oninput="handleSearch(this.value)">
+      <input type="text" id="globalSearch" placeholder="ابحث بالاسم العربي، العلمي، أو الفصيلة..." oninput="handleSearch(this.value, true)">
     </div>
 
     <div class="top-actions">
@@ -511,8 +521,8 @@
       <div class="sidebar-section">
         <div class="sidebar-title">التنقل العام</div>
         <ul>
-          <li><a id="nav-home" onclick="showHome()">الصفحة الرئيسية</a></li>
-          <li><a id="nav-all" onclick="showAllList()">جميع الكائنات <span class="count-pill" id="totalCount">0</span></a></li>
+          <li><a id="nav-home" onclick="showHome(true)">الصفحة الرئيسية</a></li>
+          <li><a id="nav-all" onclick="showAllList(true)">جميع الكائنات <span class="count-pill" id="totalCount">0</span></a></li>
         </ul>
       </div>
       <div id="taxonomyMenu"></div>
@@ -527,15 +537,15 @@
     <div class="modal-content">
       <h3 style="margin-top:0; border-bottom:1px solid #ccc; padding-bottom:8px;">إعدادات الاتصال بقاعدة البيانات (Supabase)</h3>
       <div class="form-group">
-        <label>https://rmqtopxawrrgntcqqnpa.supabase.co</label>
+        <label>رابط المشروع (Supabase URL):</label>
         <input type="text" id="sbUrl" placeholder="https://xxxx.supabase.co">
       </div>
       <div class="form-group">
-        <label>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtcXRvcHhhd3JyZ250Y3FxbnBhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI3OTIxMzQsImV4cCI6MjA5ODM2ODEzNH0.HoExHY9oNFdryWUC2u2UELLPfBNhH3P4L3zS03dvELA</label>
+        <label>مفتاح الوصول العام (Anon Key):</label>
         <input type="text" id="sbKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6...">
       </div>
       <div class="form-group">
-        <label>organisms</label>
+        <label>اسم الجدول (Table Name):</label>
         <input type="text" id="sbTable" value="species">
       </div>
       <div class="form-group">
@@ -582,7 +592,65 @@ let currentList = [];
 let currentTitle = "";
 let currentPage = 1;
 const ITEMS_PER_PAGE = 50;
+let navHistory = [];
 
+// ==========================================
+// إدارة سجل التنقل وزر الرجوع (للهاتف والمتصفح)
+// ==========================================
+function pushNavState(state, pushToBrowser = true) {
+  const prev = navHistory[navHistory.length - 1];
+  const sameAsPrev = prev && JSON.stringify(prev) === JSON.stringify(state);
+  if (!sameAsPrev) {
+    navHistory.push(state);
+  }
+  if (pushToBrowser) {
+    const hash = state.view === 'home'
+      ? '#home'
+      : state.view === 'all'
+      ? '#all'
+      : state.view === 'group'
+      ? `#group/${encodeURIComponent(state.kingdom)}/${encodeURIComponent(state.group)}`
+      : state.view === 'article'
+      ? `#article/${encodeURIComponent(state.id)}`
+      : `#search/${encodeURIComponent(state.query || '')}`;
+    history.pushState(state, '', hash);
+  }
+}
+
+function goBackInWiki() {
+  if (navHistory.length > 1) {
+    navHistory.pop();
+    const target = navHistory[navHistory.length - 1];
+    renderState(target, false);
+  } else {
+    showHome(false);
+  }
+}
+
+function renderState(state, pushToBrowser = true) {
+  if (!state) {
+    showHome(false);
+    return;
+  }
+  if (state.view === 'home') showHome(pushToBrowser);
+  else if (state.view === 'all') showAllList(pushToBrowser);
+  else if (state.view === 'group') showGroup(state.kingdom, state.group, pushToBrowser);
+  else if (state.view === 'article') showArticle(state.id, pushToBrowser);
+  else if (state.view === 'search') handleSearch(state.query || '', pushToBrowser);
+}
+
+window.addEventListener('popstate', (event) => {
+  if (event.state) {
+    if (navHistory.length > 1) navHistory.pop();
+    renderState(event.state, false);
+  } else {
+    showHome(false);
+  }
+});
+
+// ==========================================
+// القائمة الجانبية
+// ==========================================
 function toggleSidebar() {
   document.getElementById('sidebarPanel').classList.toggle('open');
 }
@@ -593,6 +661,9 @@ function closeSidebarMobile() {
   }
 }
 
+// ==========================================
+// جلب البيانات من Supabase أو species.json
+// ==========================================
 async function initData() {
   const url = localStorage.getItem('sb_url') || DEFAULT_SUPABASE_URL;
   const key = localStorage.getItem('sb_key') || DEFAULT_SUPABASE_KEY;
@@ -629,7 +700,7 @@ async function initData() {
         allSpecies = normalizeData(fetchedAll);
         dataSourceInfo = `متصل بقاعدة البيانات (${table}) — ${allSpecies.length} سجل`;
         buildSidebar();
-        showHome();
+        startInitialView();
         return;
       }
     } catch (e) {
@@ -645,7 +716,7 @@ async function initData() {
       allSpecies = normalizeData(jsonData);
       dataSourceInfo = `ملف محلي (species.json) — ${allSpecies.length} سجل`;
       buildSidebar();
-      showHome();
+      startInitialView();
       return;
     }
   } catch (e) {}
@@ -654,7 +725,13 @@ async function initData() {
   allSpecies = normalizeData(FALLBACK_DATA);
   dataSourceInfo = "بيانات تجريبية (يرجى ربط قاعدة البيانات أو رفع species.json)";
   buildSidebar();
-  showHome();
+  startInitialView();
+}
+
+function startInitialView() {
+  history.replaceState({ view: 'home' }, '', '#home');
+  navHistory = [{ view: 'home' }];
+  showHome(false);
 }
 
 function normalizeData(rows) {
@@ -745,7 +822,7 @@ function buildSidebar() {
   for (const [kingdom, groups] of Object.entries(tree)) {
     html += `<div class="sidebar-section"><div class="sidebar-title">مملكة ${kingdom}</div><ul>`;
     for (const [grp, count] of Object.entries(groups)) {
-      html += `<li><a onclick="showGroup('${escapeHtml(kingdom)}', '${escapeHtml(grp)}')"><span>${grp}</span><span class="count-pill">${count}</span></a></li>`;
+      html += `<li><a onclick="showGroup('${escapeHtml(kingdom)}', '${escapeHtml(grp)}', true)"><span>${grp}</span><span class="count-pill">${count}</span></a></li>`;
     }
     html += `</ul></div>`;
   }
@@ -758,9 +835,13 @@ function setActiveSidebar(label) {
   });
 }
 
-function showHome() {
+// ==========================================
+// العروض والصفحات
+// ==========================================
+function showHome(pushToBrowser = true) {
   closeSidebarMobile();
   setActiveSidebar('الصفحة الرئيسية');
+  pushNavState({ view: 'home' }, pushToBrowser);
 
   const tree = {};
   allSpecies.forEach(sp => {
@@ -777,7 +858,7 @@ function showHome() {
         <div class="portal-header"><span>مملكة ${kingdom}</span><span>${kTotal} نوع</span></div>
         <div class="portal-body">
           ${Object.entries(groups).map(([grp, cnt]) =>
-            `<a href="javascript:void(0)" onclick="showGroup('${escapeHtml(kingdom)}', '${escapeHtml(grp)}')">
+            `<a href="javascript:void(0)" onclick="showGroup('${escapeHtml(kingdom)}', '${escapeHtml(grp)}', true)">
               <span>◂ قسم ${grp}</span>
               <span class="count-pill">${cnt}</span>
             </a>`
@@ -790,8 +871,8 @@ function showHome() {
   document.getElementById('mainView').innerHTML = `
     <div class="wiki-tabs">
       <div class="tab-group">
-        <button class="wiki-tab active" onclick="showHome()">الصفحة الرئيسية</button>
-        <button class="wiki-tab" onclick="showAllList()">فهرس جميع الأنواع (${allSpecies.length})</button>
+        <button class="wiki-tab active" onclick="showHome(true)">الصفحة الرئيسية</button>
+        <button class="wiki-tab" onclick="showAllList(true)">فهرس جميع الأنواع (${allSpecies.length})</button>
       </div>
     </div>
 
@@ -810,22 +891,25 @@ function showHome() {
   `;
 }
 
-function showGroup(kingdom, group) {
+function showGroup(kingdom, group, pushToBrowser = true) {
   closeSidebarMobile();
   setActiveSidebar(group);
+  pushNavState({ view: 'group', kingdom, group }, pushToBrowser);
   const list = allSpecies.filter(s => s.kingdom === kingdom && s.taxon_group === group);
   renderTableView(`مملكة ${kingdom} / ${group}`, list, 1);
 }
 
-function showAllList() {
+function showAllList(pushToBrowser = true) {
   closeSidebarMobile();
   setActiveSidebar('جميع الكائنات');
+  pushNavState({ view: 'all' }, pushToBrowser);
   renderTableView("جميع الكائنات الحية المسجلة", allSpecies, 1);
 }
 
-function handleSearch(query) {
+function handleSearch(query, pushToBrowser = true) {
   const q = query.trim().toLowerCase();
-  if (!q) { showHome(); return; }
+  if (!q) { showHome(pushToBrowser); return; }
+  pushNavState({ view: 'search', query }, pushToBrowser);
   const results = allSpecies.filter(s =>
     s.arabic_name.toLowerCase().includes(q) ||
     s.scientific_name.toLowerCase().includes(q) ||
@@ -850,7 +934,7 @@ function renderTableView(title, list, page = 1) {
       <td class="thumb-cell">
         <img class="list-thumb" id="thumb-${sp.id}" src="${sp.image_url || ''}" alt="" loading="lazy">
       </td>
-      <td><a class="wiki-link" onclick="showArticle(${JSON.stringify(sp.id).replace(/"/g, '&quot;')})">${sp.arabic_name}</a></td>
+      <td><a class="wiki-link" onclick="showArticle(${JSON.stringify(sp.id).replace(/"/g, '&quot;')}, true)">${sp.arabic_name}</a></td>
       <td style="direction:ltr; text-align:left; font-style:italic;">${sp.scientific_name}</td>
       <td>${sp.taxon_group}</td>
       <td><span class="iucn-badge ${sp.status}">${sp.status}</span></td>
@@ -869,12 +953,13 @@ function renderTableView(title, list, page = 1) {
   document.getElementById('mainView').innerHTML = `
     <div class="wiki-tabs">
       <div class="tab-group">
-        <button class="wiki-tab" onclick="showHome()">الرئيسية</button>
+        <button class="wiki-tab btn-back-tab" onclick="goBackInWiki()">↩ رجوع</button>
+        <button class="wiki-tab" onclick="showHome(true)">الرئيسية</button>
         <button class="wiki-tab active">قائمة التصنيف (${list.length})</button>
       </div>
     </div>
 
-    <div class="breadcrumb"><span onclick="showHome()">الرئيسية</span> &laquo; ${title}</div>
+    <div class="breadcrumb"><span onclick="showHome(true)">الرئيسية</span> &laquo; ${title}</div>
     <div class="article-header">
       <h1>${title}</h1>
       <span style="font-size:13px; color:var(--text-muted);">العدد: ${list.length}</span>
@@ -921,10 +1006,12 @@ async function loadThumbnailsForList(items) {
   }
 }
 
-async function showArticle(id) {
+async function showArticle(id, pushToBrowser = true) {
   closeSidebarMobile();
   const sp = allSpecies.find(s => s.id === id);
   if (!sp) return;
+
+  pushNavState({ view: 'article', id }, pushToBrowser);
 
   const statusLabels = {
     EX: "منقرض (EX)", EW: "منقرض في البرية (EW)", CR: "مهدد بخطر انقراض أقصى (CR)",
@@ -935,14 +1022,15 @@ async function showArticle(id) {
   document.getElementById('mainView').innerHTML = `
     <div class="wiki-tabs">
       <div class="tab-group">
+        <button class="wiki-tab btn-back-tab" onclick="goBackInWiki()">↩ رجوع</button>
         <button class="wiki-tab active">مقالة</button>
-        <button class="wiki-tab" onclick="showGroup('${escapeHtml(sp.kingdom)}', '${escapeHtml(sp.taxon_group)}')">العودة إلى ${sp.taxon_group}</button>
+        <button class="wiki-tab" onclick="showGroup('${escapeHtml(sp.kingdom)}', '${escapeHtml(sp.taxon_group)}', true)">قسم ${sp.taxon_group}</button>
       </div>
     </div>
 
     <div class="breadcrumb">
-      <span onclick="showHome()">الرئيسية</span> &laquo;
-      <span onclick="showGroup('${escapeHtml(sp.kingdom)}', '${escapeHtml(sp.taxon_group)}')">${sp.taxon_group}</span> &laquo;
+      <span onclick="showHome(true)">الرئيسية</span> &laquo;
+      <span onclick="showGroup('${escapeHtml(sp.kingdom)}', '${escapeHtml(sp.taxon_group)}', true)">${sp.taxon_group}</span> &laquo;
       ${sp.arabic_name}
     </div>
 
@@ -986,6 +1074,9 @@ async function showArticle(id) {
   loadSpecimenMedia(sp);
 }
 
+// ==========================================
+// محرك جلب الصور من ويكيميديا كومنز
+// ==========================================
 async function loadSpecimenMedia(sp) {
   const mediaContainer = document.getElementById('taxoboxMedia');
   if (!mediaContainer) return;
