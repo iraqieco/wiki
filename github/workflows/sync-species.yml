@@ -1,0 +1,67 @@
+name: Sync Species JSON & Sitemap
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch from Supabase and update species.json & sitemap.xml
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_TABLE: organisms
+          SITE_BASE_URL: https://iraqieco.github.io/wiki/
+        run: |
+          python3 - <<'EOF'
+          import json, os, urllib.request, urllib.parse
+
+          url = os.environ.get("SUPABASE_URL", "").rstrip("/")
+          key = os.environ.get("SUPABASE_ANON_KEY", "")
+          table = os.environ.get("SUPABASE_TABLE", "organisms")
+          base = os.environ.get("SITE_BASE_URL", "https://iraqieco.github.io/wiki/")
+          if not base.endswith("/"):
+              base += "/"
+
+          if not url or not key:
+              print("Missing SUPABASE_URL or SUPABASE_ANON_KEY; skipping.")
+              raise SystemExit(0)
+
+          req_url = f"{url}/rest/v1/{urllib.parse.quote(table)}?select=*"
+          req = urllib.request.Request(req_url, headers={
+              "apikey": key,
+              "Authorization": f"Bearer {key}"
+          })
+          with urllib.request.urlopen(req, timeout=30) as resp:
+              rows = json.loads(resp.read().decode("utf-8"))
+
+          with open("species.json", "w", encoding="utf-8") as f:
+              json.dump(rows, f, ensure_ascii=False, indent=2)
+
+          urls = [f"  <url><loc>{base}</loc><changefreq>hourly</changefreq></url>"]
+          for r in rows:
+              sci = (r.get("scientific_name") or "").strip()
+              slug = urllib.parse.quote(sci if sci else str(r.get("id", "")))
+              if slug:
+                  urls.append(f"  <url><loc>{base}#/wiki/species/{slug}</loc><changefreq>weekly</changefreq></url>")
+
+          sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>\n"
+          with open("sitemap.xml", "w", encoding="utf-8") as f:
+              f.write(sitemap)
+          EOF
+
+      - name: Commit changes if any
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add species.json sitemap.xml
+          git diff --cached --quiet || git commit -m "chore: auto-sync species.json and sitemap.xml"
+          git push
