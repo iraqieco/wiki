@@ -1,0 +1,178 @@
+.article-header {
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 16px;
+  padding-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.article-header-right {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.article-header h1 {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-size: 26px;
+  font-weight: normal;
+  margin: 0;
+}
+
+.breadcrumb { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
+.breadcrumb span { color: var(--link-color); cursor: pointer; }
+.breadcrumb span:hover { text-decoration: underline; }
+
+/* قائمة الثلاث نقاط ⋮ */
+.more-menu-wrap { position: relative; display: inline-block; }
+
+.btn-more {
+  background: var(--bg-page);
+  border: 1px solid var(--border-color);
+  padding: 5px 11px;
+  font-size: 18px;
+  line-height: 1;
+  border-radius: 2px;
+  cursor: pointer;
+  font-weight: bold;
+}
+.btn-more:hover { background: #eaecf0; }
+
+.more-dropdown {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 110%;
+  min-width: 195px;
+  background: #fff;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  z-index: 150;
+}
+.more-dropdown.open { display: block; }
+
+.more-dropdown button {
+  width: 100%;
+  text-align: right;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border-light);
+  padding: 9px 12px;
+  font-size: 13.5px;
+  cursor: pointer;
+  color: var(--text-main);
+}
+.more-dropdown button:last-child { border-bottom: none; }
+.more-dropdown button:hover { background: #f1f4f8; }
+
+.article-layout {
+  display: grid;
+  grid-template-columns: 1fr 315px;
+  gap: 24px;
+  align-items: start;
+}
+
+.article-body h2 {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-size: 20px;
+  font-weight: normal;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 3px;
+  margin-top: 20px;
+}
+
+.article-body p { font-size: 15.5px; margin-bottom: 14px; text-align: justify; }
+
+.toc-box {
+  background: var(--bg-page);
+  border: 1px solid var(--border-color);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-size: 13.5px;
+}
+.toc-box strong { display: block; margin-bottom: 6px; }
+.toc-box ul { margin: 0; padding-right: 18px; }
+.toc-box a { color: var(--link-color); text-decoration: none; }
+.toc-box a:hover { text-decoration: underline; }
+
+.infobox {
+  width: 100%;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-page);
+  font-size: 13.5px;
+  border-collapse: collapse;
+}
+
+.infobox th {
+  background-color: var(--taxobox-header);
+  text-align: center;
+  padding: 7px 10px;
+  font-size: 15px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.infobox td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: top;
+}
+
+.infobox .img-cell { text-align: center; background: #fff; padding: 10px; }
+
+.infobox img {
+  max-width: 100%;
+  max-height: 250px;
+  border: 1px solid #ddd;
+  display: block;
+  margin: 0 auto 8px auto;
+  object-fit: cover;
+}
+
+.img-caption {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.45;
+  margin-bottom: 8px;
+  text-align: right;
+  background: #f8f9fa;
+  padding: 6px 8px;
+  border: 1px solid #eaecf0;
+}
+
+.btn-img-source {
+  display: inline-block;
+  width: 100%;
+  text-align: center;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  font-weight: bold;
+  background: var(--bg-page);
+  color: var(--link-color);
+  border: 1px solid var(--border-color);
+  border-radius: 2px;
+  text-decoration: none;
+}
+.btn-img-source:hover { background: #eaecf0; text-decoration: underline; }
+
+.status-box { text-align: center; padding: 8px; background: #fff; }
+
+.iucn-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  color: #fff;
+  font-weight: bold;
+  font-size: 12px;
+}
+.EX { background: #000000; }
+.EW { background: #3d1e6d; }
+.CR { background: #d00000; }
+.EN { background: #e85d04; }
+.VU { background: #f48c06; }
+.NT { background: #6a994e; }
+.LC { background: #2d6a4f; }
+.DD { background: #6c757d; }
