@@ -3,12 +3,14 @@ const WikiApp = {
   modalStack: [],
   pendingActionAfterAuth: null,
   editingSpeciesId: null,
+  isCreatingSpecies: false,
   refreshTimer: null,
 
   async start() {
     await WikiDB.init(msg => {
       document.getElementById("mainView").innerHTML = `<p>${msg}</p>`;
     });
+    this.syncAuthUI();
     WikiUI.buildSidebar();
     WikiUI.updateSyncBadge();
     WikiRouter.openFromHash();
@@ -19,6 +21,68 @@ const WikiApp = {
     });
   },
 
+  syncAuthUI() {
+    const btn = document.getElementById("controlBtn");
+    const info = document.getElementById("adminUserInfo");
+    if (currentAuthUser) {
+      if (btn) btn.textContent = "🛠️ لوحة التحكم";
+      if (info) info.textContent = `مسجل الدخول: ${currentAuthUser.email || "مخول"}`;
+    } else {
+      if (btn) btn.textContent = "🔐 التحكم";
+      if (info) info.textContent = "غير مسجل";
+      this.closeAdminDrawer();
+    }
+  },
+
+  async openControlPanelFlow() {
+    await WikiDB.restoreSession();
+    this.syncAuthUI();
+    if (currentAuthUser) {
+      this.openAdminDrawer();
+    } else {
+      this.pendingActionAfterAuth = () => this.openAdminDrawer();
+      this.openModal("authModal", true);
+    }
+  },
+
+  openAdminDrawer() {
+    if (!currentAuthUser) {
+      this.pendingActionAfterAuth = () => this.openAdminDrawer();
+      this.openModal("authModal", true);
+      return;
+    }
+    this.syncAuthUI();
+    document.getElementById("adminDrawer")?.classList.add("open");
+    document.getElementById("drawerBackdrop")?.classList.add("open");
+  },
+
+  closeAdminDrawer() {
+    document.getElementById("adminDrawer")?.classList.remove("open");
+    document.getElementById("drawerBackdrop")?.classList.remove("open");
+  },
+
+  openDbModalFromDrawer() {
+    if (!currentAuthUser) {
+      this.closeAdminDrawer();
+      this.pendingActionAfterAuth = () => this.openDbModalFromDrawer();
+      this.openModal("authModal", true);
+      return;
+    }
+    this.closeAdminDrawer();
+    this.fillDbInputs();
+    this.openModal("dbModal", true);
+  },
+
+  async logoutAdmin() {
+    await WikiDB.signOut();
+    this.closeAdminDrawer();
+    this.syncAuthUI();
+    this.toast("تم تسجيل الخروج");
+    if (WikiRouter.stack[WikiRouter.stack.length - 1]?.view === "species") {
+      WikiUI.renderSpecies(WikiRouter.stack[WikiRouter.stack.length - 1].id, false);
+    }
+  },
+
   startAutoRefresh() {
     if (this.refreshTimer) clearInterval(this.refreshTimer);
     this.refreshTimer = setInterval(() => this.refreshSilent(), AUTO_REFRESH_INTERVAL_MS);
@@ -27,6 +91,7 @@ const WikiApp = {
   async refreshSilent() {
     const prevCount = allSpecies.length;
     await WikiDB.init(null, true);
+    this.syncAuthUI();
     WikiUI.buildSidebar();
     WikiUI.updateSyncBadge();
     if (allSpecies.length !== prevCount) {
@@ -67,19 +132,6 @@ const WikiApp = {
     }
   },
 
-  openDbModalFlow() {
-    if (currentAuthUser) {
-      this.fillDbInputs();
-      this.openModal("dbModal", true);
-    } else {
-      this.pendingActionAfterAuth = () => {
-        this.fillDbInputs();
-        this.openModal("dbModal", false);
-      };
-      this.openModal("authModal", true);
-    }
-  },
-
   fillDbInputs() {
     document.getElementById("sbUrl").value = localStorage.getItem("sb_url") || DEFAULT_SUPABASE_URL;
     document.getElementById("sbKey").value = localStorage.getItem("sb_key") || DEFAULT_SUPABASE_KEY;
@@ -88,20 +140,51 @@ const WikiApp = {
   },
 
   async saveDbConfig() {
+    await WikiDB.restoreSession();
+    if (!currentAuthUser) {
+      this.openModal("authModal", true);
+      return;
+    }
     localStorage.setItem("sb_url", document.getElementById("sbUrl").value.trim());
     localStorage.setItem("sb_key", document.getElementById("sbKey").value.trim());
     localStorage.setItem("sb_table", document.getElementById("sbTable").value.trim() || "organisms");
     localStorage.setItem("export_format", document.getElementById("exportFormat").value);
     this.closeModalStep();
     await WikiDB.init(null, false);
+    this.syncAuthUI();
     WikiUI.buildSidebar();
     WikiUI.updateSyncBadge();
     WikiRouter.resetHome();
     this.toast("تم حفظ الإعدادات وتحديث البيانات");
   },
 
-  openEditFlow(id) {
+  async openAddSpeciesModal() {
+    await WikiDB.restoreSession();
+    if (!currentAuthUser) {
+      this.closeAdminDrawer();
+      this.pendingActionAfterAuth = () => this.openAddSpeciesModal();
+      this.openModal("authModal", true);
+      return;
+    }
+    this.closeAdminDrawer();
+    this.isCreatingSpecies = true;
+    this.editingSpeciesId = null;
+    document.getElementById("editModalTitle").textContent = "إضافة كائن جديد";
+    document.getElementById("deleteSpeciesBtn").style.display = "none";
+    document.getElementById("editArabicName").value = "";
+    document.getElementById("editSciName").value = "";
+    document.getElementById("editKingdom").value = "الحيوانات";
+    document.getElementById("editGroup").value = "";
+    document.getElementById("editStatus").value = "DD";
+    document.getElementById("editImageUrl").value = "";
+    document.getElementById("editDesc").value = "";
+    this.openModal("editModal", true);
+  },
+
+  async openEditFlow(id) {
     this.editingSpeciesId = id;
+    this.isCreatingSpecies = false;
+    await WikiDB.restoreSession();
     if (currentAuthUser) {
       this.openEditModal(id);
     } else {
@@ -113,6 +196,9 @@ const WikiApp = {
   openEditModal(id) {
     const sp = allSpecies.find(s => String(s.id) === String(id));
     if (!sp) return;
+    this.isCreatingSpecies = false;
+    document.getElementById("editModalTitle").textContent = "تعديل / حذف الكائن";
+    document.getElementById("deleteSpeciesBtn").style.display = "inline-block";
     document.getElementById("editArabicName").value = sp.arabic_name === UNDEFINED_LABEL ? "" : sp.arabic_name;
     document.getElementById("editSciName").value = sp.scientific_name === UNDEFINED_LABEL ? "" : sp.scientific_name;
     document.getElementById("editKingdom").value = sp.kingdom === UNDEFINED_LABEL ? "" : sp.kingdom;
@@ -128,6 +214,7 @@ const WikiApp = {
     const pass = document.getElementById("authPass").value;
     try {
       await WikiDB.signIn(email, pass);
+      this.syncAuthUI();
       this.toast("تم تسجيل الدخول وحفظ الجلسة");
       const next = this.pendingActionAfterAuth;
       this.pendingActionAfterAuth = null;
@@ -140,7 +227,11 @@ const WikiApp = {
   },
 
   async saveSpeciesEdit() {
-    const id = this.editingSpeciesId;
+    await WikiDB.restoreSession();
+    if (!currentAuthUser) {
+      this.openModal("authModal", true);
+      return;
+    }
     const payload = {
       arabic_name: document.getElementById("editArabicName").value.trim() || UNDEFINED_LABEL,
       scientific_name: document.getElementById("editSciName").value.trim() || UNDEFINED_LABEL,
@@ -151,19 +242,36 @@ const WikiApp = {
       description: document.getElementById("editDesc").value.trim() || UNDEFINED_LABEL
     };
     try {
-      await WikiDB.updateSpecies(id, payload);
-      this.modalStack = [];
-      document.querySelectorAll(".modal").forEach(el => el.classList.remove("open"));
-      WikiUI.buildSidebar();
-      WikiUI.updateSyncBadge();
-      WikiUI.renderSpecies(id, false);
-      this.toast("تم حفظ التعديل وتحديث الموقع تلقائياً");
+      if (this.isCreatingSpecies) {
+        const created = await WikiDB.insertSpecies(payload);
+        this.modalStack = [];
+        document.querySelectorAll(".modal").forEach(el => el.classList.remove("open"));
+        WikiUI.buildSidebar();
+        WikiUI.updateSyncBadge();
+        if (created && created.id !== undefined) WikiUI.renderSpecies(created.id, false);
+        else WikiRouter.resetHome();
+        this.toast("تمت إضافة الكائن الجديد");
+      } else {
+        const id = this.editingSpeciesId;
+        await WikiDB.updateSpecies(id, payload);
+        this.modalStack = [];
+        document.querySelectorAll(".modal").forEach(el => el.classList.remove("open"));
+        WikiUI.buildSidebar();
+        WikiUI.updateSyncBadge();
+        WikiUI.renderSpecies(id, false);
+        this.toast("تم حفظ التعديل وتحديث الموقع تلقائياً");
+      }
     } catch (e) {
-      alert("تعذر حفظ التعديل: " + (e.message || e));
+      alert("تعذر الحفظ: " + (e.message || e));
     }
   },
 
   async deleteCurrentSpecies() {
+    await WikiDB.restoreSession();
+    if (!currentAuthUser) {
+      this.openModal("authModal", true);
+      return;
+    }
     const id = this.editingSpeciesId;
     if (!confirm("هل أنت متأكد من حذف هذا الكائن نهائياً؟")) return;
     try {
@@ -177,14 +285,6 @@ const WikiApp = {
     } catch (e) {
       alert("تعذر الحذف: " + (e.message || e));
     }
-  },
-
-  downloadSpecies(id) {
-    const sp = allSpecies.find(s => String(s.id) === String(id));
-    if (!sp) return;
-    const slug = (sp.scientific_name || "species").replace(/\s+/g, "_");
-    WikiDB.exportToJson(`${slug}.json`, [sp]);
-    this.toast("تم تنزيل بيانات النوع");
   },
 
   shareSpecies(id) {
