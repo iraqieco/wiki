@@ -2,7 +2,7 @@
 const WikiMedia = {
   cache: {},
 
-  BLOCK_REGEX: /(map|range|distribution|icon|logo|flag|stamp|cladogram|audio|ogg|mp3|wav|skull|skeleton|bone|bones|fossil|fossils|specimen|museum|taxidermy|mounted|xray|x-ray|jaw|teeth|tooth|femur|pelvis|horn|horns|antler|antlers|anatomy|diagram|illustration|drawing|painting|engraving|chart|graph|habitat|landscape|aerial|satellite|flock|colony|nest|tracks|footprint|scat|droppings|egg|eggs)/i,
+  BLOCK_REGEX: /(map|range|distribution|icon|logo|flag|flying|stamp|cladogram|audio|ogg|mp3|wav|skull|skeleton|bone|bones|fossil|fossils|specimen|museum|taxidermy|mounted|xray|x-ray|jaw|teeth|tooth|femur|pelvis|horn|horns|antler|antlers|anatomy|diagram|illustration|drawing|painting|engraving|chart|graph|habitat|landscape|aerial|satellite|flock|colony|nest|tracks|footprint|scat|droppings|egg|eggs)/i,
 
   GOOD_REGEX: /(portrait|close-?up|macro|wildlife|wild|perched|standing|feeding|head|face|in_situ)/i,
 
