@@ -29,8 +29,7 @@
 
     <div class="top-actions">
       <span class="sync-pill" id="syncBadge">تحديث: --</span>
-      <button class="btn-action btn-export" onclick="WikiDB.exportToJson()">⬇️ JSON</button>
-      <button class="btn-action" onclick="WikiApp.openDbModalFlow()">⚙️ الربط</button>
+      <button class="btn-action" id="controlBtn" onclick="WikiApp.openControlPanelFlow()">🔐 التحكم</button>
     </div>
   </header>
 
@@ -50,6 +49,23 @@
       <p>جاري تحميل الموسوعة...</p>
     </main>
   </div>
+
+  <!-- لوحة التحكم الجانبية (للمخول فقط) -->
+  <aside class="admin-drawer" id="adminDrawer" aria-hidden="true">
+    <div class="admin-drawer-header">
+      <h3>لوحة التحكم الجانبية</h3>
+      <button class="btn-close-red" onclick="WikiApp.closeAdminDrawer()" title="إغلاق">✕</button>
+    </div>
+    <div class="admin-user-box" id="adminUserInfo">غير مسجل</div>
+    <div class="admin-actions">
+      <button class="btn-primary" onclick="WikiApp.openAddSpeciesModal()">➕ إضافة كائن جديد</button>
+      <button class="btn-action" onclick="WikiApp.openDbModalFromDrawer()">⚙️ إعدادات الربط</button>
+      <button class="btn-action" onclick="WikiDB.exportToJson()">⬇️ تصدير JSON</button>
+      <button class="btn-action" onclick="WikiSEO.downloadSitemap()">🗺️ تنزيل Sitemap</button>
+      <button class="btn-danger" onclick="WikiApp.logoutAdmin()">🚪 تسجيل الخروج</button>
+    </div>
+  </aside>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="WikiApp.closeAdminDrawer()"></div>
 
   <!-- نافذة تسجيل الدخول للمخول -->
   <div class="modal" id="authModal">
@@ -106,11 +122,11 @@
     </div>
   </div>
 
-  <!-- نافذة تعديل وحذف الكائن -->
+  <!-- نافذة إضافة / تعديل / حذف الكائن (محمية) -->
   <div class="modal" id="editModal">
     <div class="modal-content">
       <div class="modal-header">
-        <h3>تعديل / حذف الكائن</h3>
+        <h3 id="editModalTitle">تعديل / حذف الكائن</h3>
         <button class="btn-close-red" onclick="WikiApp.closeModalStep()" title="إغلاق">✕</button>
       </div>
       <div class="form-group">
@@ -146,10 +162,10 @@
         <textarea id="editDesc" rows="4"></textarea>
       </div>
       <div class="modal-footer">
-        <button class="btn-danger" onclick="WikiApp.deleteCurrentSpecies()">🗑️ حذف</button>
+        <button class="btn-danger" id="deleteSpeciesBtn" onclick="WikiApp.deleteCurrentSpecies()">🗑️ حذف</button>
         <div style="display:flex;gap:8px;">
           <button class="btn-action" onclick="WikiApp.closeModalStep()">إلغاء</button>
-          <button class="btn-primary" onclick="WikiApp.saveSpeciesEdit()">حفظ التعديل</button>
+          <button class="btn-primary" onclick="WikiApp.saveSpeciesEdit()">حفظ</button>
         </div>
       </div>
     </div>
