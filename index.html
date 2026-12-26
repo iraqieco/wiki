@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>دليل الطيور العراقية</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f0f4f1; color: #1b2620; margin: 0; padding: 20px; }
+    .container { max-width: 1000px; margin: auto; }
+    header { background: #1b4332; color: white; padding: 20px; border-radius: 10px; text-align: center; margin-bottom: 20px; }
+    .controls { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    input, select { padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; flex: 1; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; }
+    .card { background: white; padding: 18px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); border-right: 5px solid #2d6a4f; }
+    .card h2 { margin: 0 0 5px 0; font-size: 20px; color: #1b4332; }
+    .sci { font-style: italic; color: #555; font-size: 15px; display: block; margin-bottom: 10px; direction: ltr; text-align: right; }
+    .badges { margin-bottom: 10px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 5px; font-size: 13px; font-weight: bold; color: white; background: #52b788; margin-left: 5px; }
+    .badge.EX { background: #000000; }
+    .badge.CR { background: #d00000; }
+    .badge.EN { background: #e85d04; }
+    .badge.VU { background: #f48c06; }
+    .badge.NT { background: #6a994e; }
+    .badge.LC { background: #2d6a4f; }
+    p { line-height: 1.6; font-size: 15px; margin: 0; color: #333; }
+    .count { margin-bottom: 10px; font-weight: bold; color: #1b4332; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>قاعدة بيانات الطيور العراقية</h1>
+  </header>
+
+  <div class="controls">
+    <input type="text" id="search" placeholder="ابحث بالاسم العربي، الاسم العلمي، أو الوصف...">
+    <select id="statusFilter">
+      <option value="">جميع حالات الحفظ</option>
+      <option value="LC">غير مهدد (LC)</option>
+      <option value="NT">قريب من التهديد (NT)</option>
+      <option value="VU">معرض للخطر (VU)</option>
+      <option value="EN">مهدد بالانقراض (EN)</option>
+      <option value="CR">مهدد بخطر انقراض أقصى (CR)</option>
+      <option value="EX">منقرض (EX)</option>
+    </select>
+  </div>
+
+  <div class="count" id="count">جاري التحميل...</div>
+  <div class="grid" id="birdsList"></div>
+</div>
+
+<script>
+let allBirds = [];
+
+fetch('birds.json')
+  .then(res => res.json())
+  .then(data => {
+    allBirds = data;
+    render(allBirds);
+  });
+
+function render(birds) {
+  const list = document.getElementById('birdsList');
+  document.getElementById('count').textContent = `العدد المعروض: ${birds.length} نوع`;
+  list.innerHTML = birds.map(b => `
+    <div class="card">
+      <h2>${b.arabic_name}</h2>
+      <span class="sci">${b.scientific_name} (الجنس: ${b.genus})</span>
+      <div class="badges">
+        <span class="badge ${b.status}">${b.status}</span>
+      </div>
+      <p>${b.description}</p>
+    </div>
+  `).join('');
+}
+
+function filterBirds() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const st = document.getElementById('statusFilter').value;
+  const filtered = allBirds.filter(b => {
+    const matchText = b.arabic_name.includes(q) || 
+                      b.scientific_name.toLowerCase().includes(q) || 
+                      b.description.includes(q);
+    const matchStatus = st === '' || b.status === st;
+    return matchText && matchStatus;
+  });
+  render(filtered);
+}
+
+document.getElementById('search').addEventListener('input', filterBirds);
+document.getElementById('statusFilter').addEventListener('change', filterBirds);
+</script>
+</body>
+</html>
