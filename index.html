@@ -12,7 +12,6 @@
       --border-color: #a2a9b1;
       --border-light: #eaecf0;
       --link-color: #3366cc;
-      --link-hover: #2a4b8d;
       --header-green: #1b4332;
       --taxobox-header: #d8e8dc;
       --text-main: #202122;
@@ -32,11 +31,11 @@
     .topbar {
       background: var(--bg-content);
       border-bottom: 1px solid var(--border-color);
-      padding: 10px 20px;
+      padding: 10px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       position: sticky;
       top: 0;
@@ -48,13 +47,11 @@
       align-items: center;
       gap: 10px;
       cursor: pointer;
-      text-decoration: none;
-      color: var(--text-main);
     }
 
     .brand-logo {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       background: var(--header-green);
       color: white;
       border-radius: 50%;
@@ -66,24 +63,14 @@
       flex-shrink: 0;
     }
 
-    .brand-title {
-      font-size: 18px;
-      font-weight: bold;
-      line-height: 1.2;
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      display: block;
-    }
+    .brand-title { font-size: 17px; font-weight: bold; line-height: 1.2; }
+    .brand-sub { font-size: 11.5px; color: var(--text-muted); display: block; }
 
     .search-box {
       flex: 1;
-      min-width: 220px;
+      min-width: 200px;
       max-width: 450px;
       display: flex;
-      gap: 6px;
     }
 
     .search-box input {
@@ -91,7 +78,7 @@
       padding: 8px 12px;
       border: 1px solid var(--border-color);
       border-radius: 2px;
-      font-size: 14.5px;
+      font-size: 14px;
     }
 
     .search-box input:focus {
@@ -99,11 +86,7 @@
       border-color: var(--link-color);
     }
 
-    .top-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .top-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
     .btn-action {
       background: var(--bg-page);
@@ -124,22 +107,37 @@
     }
     .btn-export:hover { background: #2d6a4f; }
 
+    .btn-menu-toggle {
+      display: none;
+      background: #eaecf0;
+      border: 1px solid var(--border-color);
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
     .wiki-wrapper {
       display: flex;
-      max-width: 1350px;
+      align-items: flex-start;
+      max-width: 1380px;
       margin: 0 auto;
       min-height: calc(100vh - 60px);
     }
 
     .sidebar {
-      width: 245px;
-      padding: 20px 15px;
+      width: 250px;
+      padding: 16px 14px;
       border-left: 1px solid var(--border-light);
       background: var(--bg-page);
       flex-shrink: 0;
+      position: sticky;
+      top: 58px;
+      max-height: calc(100vh - 58px);
+      overflow-y: auto;
     }
 
-    .sidebar-section { margin-bottom: 20px; }
+    .sidebar-section { margin-bottom: 16px; }
 
     .sidebar-title {
       font-size: 13px;
@@ -147,36 +145,75 @@
       color: var(--text-muted);
       border-bottom: 1px solid var(--border-color);
       padding-bottom: 4px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .sidebar ul { list-style: none; padding: 0; margin: 0; }
-    .sidebar li { margin-bottom: 4px; }
+    .sidebar li { margin-bottom: 3px; }
 
     .sidebar a {
       color: var(--link-color);
       text-decoration: none;
-      font-size: 14px;
+      font-size: 13.5px;
       display: flex;
       justify-content: space-between;
-      padding: 3px 6px;
+      align-items: center;
+      padding: 4px 6px;
       border-radius: 2px;
       cursor: pointer;
     }
 
     .sidebar a:hover, .sidebar a.active {
-      background: #eaecf0;
-      text-decoration: underline;
+      background: #e2e8f0;
+      font-weight: bold;
     }
 
-    .count-pill { font-size: 12px; color: var(--text-muted); }
+    .count-pill {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: #eaecf0;
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
 
     .main-content {
       flex: 1;
+      min-width: 0;
       background: var(--bg-content);
       border-left: 1px solid var(--border-color);
       border-right: 1px solid var(--border-color);
-      padding: 25px 30px;
+      padding: 22px 26px;
+    }
+
+    .wiki-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 16px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-group { display: flex; gap: 4px; margin-bottom: -1px; }
+
+    .wiki-tab {
+      padding: 7px 14px;
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      color: var(--link-color);
+      font-size: 13.5px;
+      cursor: pointer;
+      border-radius: 2px 2px 0 0;
+    }
+
+    .wiki-tab.active {
+      background: #fff;
+      border-color: var(--border-color);
+      border-bottom: 1px solid #fff;
+      color: var(--text-main);
+      font-weight: bold;
     }
 
     .db-banner {
@@ -205,24 +242,24 @@
 
     .article-header h1 {
       font-family: 'Georgia', 'Times New Roman', serif;
-      font-size: 28px;
+      font-size: 26px;
       font-weight: normal;
       margin: 0;
     }
 
-    .breadcrumb {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-    }
-
+    .breadcrumb { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
     .breadcrumb span { color: var(--link-color); cursor: pointer; }
     .breadcrumb span:hover { text-decoration: underline; }
 
+    .article-layout {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 24px;
+      align-items: start;
+    }
+
     .infobox {
-      float: left;
-      width: 305px;
-      margin: 0 20px 15px 0;
+      width: 100%;
       border: 1px solid var(--border-color);
       background-color: var(--bg-page);
       font-size: 13.5px;
@@ -247,24 +284,31 @@
 
     .infobox img {
       max-width: 100%;
-      max-height: 240px;
+      max-height: 250px;
       border: 1px solid #ddd;
       display: block;
-      margin: 0 auto 6px auto;
+      margin: 0 auto 8px auto;
+      object-fit: cover;
     }
 
     .img-caption {
       font-size: 12px;
       color: var(--text-muted);
-      line-height: 1.4;
+      line-height: 1.45;
       margin-bottom: 8px;
       text-align: right;
+      background: #f8f9fa;
+      padding: 5px 7px;
+      border: 1px solid #eaecf0;
     }
 
     .btn-img-source {
       display: inline-block;
-      padding: 4px 10px;
-      font-size: 12px;
+      width: 100%;
+      text-align: center;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: bold;
       background: var(--bg-page);
       color: var(--link-color);
       border: 1px solid var(--border-color);
@@ -295,22 +339,18 @@
 
     .article-body h2 {
       font-family: 'Georgia', 'Times New Roman', serif;
-      font-size: 21px;
+      font-size: 20px;
       font-weight: normal;
       border-bottom: 1px solid var(--border-color);
       padding-bottom: 3px;
-      margin-top: 24px;
+      margin-top: 20px;
     }
 
-    .article-body p {
-      font-size: 15.5px;
-      margin-bottom: 14px;
-      text-align: justify;
-    }
+    .article-body p { font-size: 15.5px; margin-bottom: 14px; text-align: justify; }
 
     .kingdom-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 16px;
       margin-top: 15px;
     }
@@ -326,32 +366,68 @@
       justify-content: space-between;
     }
 
-    .portal-body { padding: 12px; background: #fff; }
+    .portal-body { padding: 10px 12px; background: #fff; }
 
     .portal-body a {
-      display: block;
+      display: flex;
+      justify-content: space-between;
       color: var(--link-color);
       text-decoration: none;
-      padding: 4px 0;
+      padding: 5px 0;
       border-bottom: 1px dashed var(--border-light);
     }
     .portal-body a:hover { text-decoration: underline; }
 
+    .table-responsive { width: 100%; overflow-x: auto; }
     .wiki-table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 15px;
-      font-size: 14.5px;
+      margin-top: 12px;
+      font-size: 14px;
     }
     .wiki-table th, .wiki-table td {
       border: 1px solid var(--border-color);
       padding: 8px 10px;
       text-align: right;
+      vertical-align: middle;
     }
-    .wiki-table th { background: var(--bg-page); }
+    .wiki-table th { background: var(--bg-page); white-space: nowrap; }
     .wiki-table tr:hover { background: #f1f4f8; }
     .wiki-link { color: var(--link-color); text-decoration: none; font-weight: bold; cursor: pointer; }
     .wiki-link:hover { text-decoration: underline; }
+
+    .thumb-cell { width: 64px; text-align: center !important; padding: 4px !important; }
+    .list-thumb {
+      width: 54px;
+      height: 44px;
+      object-fit: cover;
+      border: 1px solid #ccc;
+      border-radius: 2px;
+      display: block;
+      margin: auto;
+      background: #f4f4f4;
+    }
+
+    .pagination {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+    .page-btn {
+      padding: 5px 11px;
+      border: 1px solid var(--border-color);
+      background: #fff;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .page-btn.active {
+      background: var(--header-green);
+      color: #fff;
+      border-color: var(--header-green);
+      font-weight: bold;
+    }
 
     .modal {
       display: none;
@@ -384,42 +460,59 @@
       font-weight: bold;
     }
 
-    @media (max-width: 850px) {
+    @media (max-width: 900px) {
+      .article-layout { grid-template-columns: 1fr; }
+      .infobox { order: -1; }
+    }
+
+    @media (max-width: 768px) {
+      .btn-menu-toggle { display: inline-block; }
       .wiki-wrapper { flex-direction: column; }
-      .sidebar { width: 100%; border-left: none; border-bottom: 1px solid var(--border-color); }
-      .infobox { float: none; width: 100%; margin: 0 0 15px 0; }
-      .main-content { padding: 15px; }
+      .sidebar {
+        display: none;
+        width: 100%;
+        position: static;
+        max-height: none;
+        border-left: none;
+        border-bottom: 1px solid var(--border-color);
+      }
+      .sidebar.open { display: block; }
+      .main-content { padding: 14px; border-left: none; border-right: none; }
+      .search-box { order: 3; max-width: 100%; flex-basis: 100%; }
     }
   </style>
 </head>
 <body>
 
   <header class="topbar">
-    <div class="brand" onclick="showHome()">
-      <div class="brand-logo">ع</div>
-      <div>
-        <span class="brand-title">موسوعة الكائنات الحية في العراق</span>
-        <span class="brand-sub">المشروع التوثيقي للتنوع الأحيائي العراقي</span>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button class="btn-menu-toggle" onclick="toggleSidebar()">☰ الأقسام</button>
+      <div class="brand" onclick="showHome()">
+        <div class="brand-logo">ع</div>
+        <div>
+          <span class="brand-title">موسوعة الكائنات الحية في العراق</span>
+          <span class="brand-sub">المشروع التوثيقي للتنوع الأحيائي العراقي</span>
+        </div>
       </div>
     </div>
 
     <div class="search-box">
-      <input type="text" id="globalSearch" placeholder="ابحث في الموسوعة (الاسم العربي، العلمي، الفصيلة)..." oninput="handleSearch(this.value)">
+      <input type="text" id="globalSearch" placeholder="ابحث بالاسم العربي، العلمي، أو الفصيلة..." oninput="handleSearch(this.value)">
     </div>
 
     <div class="top-actions">
-      <button class="btn-action btn-export" onclick="exportDatabaseToJson()" title="تحويل جميع بيانات القاعدة الحالية إلى ملف JSON">⬇️ تصدير JSON</button>
-      <button class="btn-action" onclick="openModal()">⚙️ إعدادات القاعدة</button>
+      <button class="btn-action btn-export" onclick="exportDatabaseToJson()" title="تحويل جميع بيانات القاعدة إلى ملف JSON">⬇️ تصدير JSON</button>
+      <button class="btn-action" onclick="openModal()">⚙️ القاعدة</button>
     </div>
   </header>
 
   <div class="wiki-wrapper">
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebarPanel">
       <div class="sidebar-section">
-        <div class="sidebar-title">التنقل</div>
+        <div class="sidebar-title">التنقل العام</div>
         <ul>
-          <li><a onclick="showHome()">الصفحة الرئيسية</a></li>
-          <li><a onclick="showAllList()">جميع الكائنات المسجلة <span class="count-pill" id="totalCount">0</span></a></li>
+          <li><a id="nav-home" onclick="showHome()">الصفحة الرئيسية</a></li>
+          <li><a id="nav-all" onclick="showAllList()">جميع الكائنات <span class="count-pill" id="totalCount">0</span></a></li>
         </ul>
       </div>
       <div id="taxonomyMenu"></div>
@@ -433,8 +526,6 @@
   <div class="modal" id="dbModal">
     <div class="modal-content">
       <h3 style="margin-top:0; border-bottom:1px solid #ccc; padding-bottom:8px;">إعدادات الاتصال بقاعدة البيانات (Supabase)</h3>
-      <p style="font-size:13px; color:#54595d;">أدخل رابط ومفتاح مشروعك لجلب الكائنات تلقائياً (يدعم جلب آلاف السجلات دفعة واحدة وتحويلها إلى ملف JSON).</p>
-      
       <div class="form-group">
         <label>https://rmqtopxawrrgntcqqnpa.supabase.co</label>
         <input type="text" id="sbUrl" placeholder="https://xxxx.supabase.co">
@@ -454,7 +545,6 @@
           <option value="raw">الصيغة الخام المطابقة لأعمدة قاعدة البيانات تماماً</option>
         </select>
       </div>
-
       <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:15px;">
         <button class="btn-action" onclick="closeModal()">إغلاق</button>
         <button class="btn-primary" onclick="saveDbConfig()">حفظ وجلب البيانات</button>
@@ -488,6 +578,20 @@ let allSpecies = [];
 let rawDbRecords = [];
 let dataSourceInfo = "بيانات تجريبية";
 const imageCache = {};
+let currentList = [];
+let currentTitle = "";
+let currentPage = 1;
+const ITEMS_PER_PAGE = 50;
+
+function toggleSidebar() {
+  document.getElementById('sidebarPanel').classList.toggle('open');
+}
+
+function closeSidebarMobile() {
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebarPanel').classList.remove('open');
+  }
+}
 
 async function initData() {
   const url = localStorage.getItem('sb_url') || DEFAULT_SUPABASE_URL;
@@ -530,7 +634,6 @@ async function initData() {
       }
     } catch (e) {
       console.error("خطأ في جلب البيانات من Supabase:", e);
-      alert("تعذر الاتصال بقاعدة البيانات أو الجدول فارغ. تأكد من الرابط والمفتاح وصلاحيات القراءة (RLS).");
     }
   }
 
@@ -545,9 +648,7 @@ async function initData() {
       showHome();
       return;
     }
-  } catch (e) {
-    console.warn("لا يوجد ملف species.json محلي.");
-  }
+  } catch (e) {}
 
   rawDbRecords = FALLBACK_DATA;
   allSpecies = normalizeData(FALLBACK_DATA);
@@ -616,11 +717,9 @@ function exportDatabaseToJson() {
     alert("لا توجد بيانات لتصديرها حالياً.");
     return;
   }
-
   const format = localStorage.getItem('export_format') || 'normalized';
   const dataToExport = (format === 'raw') ? rawDbRecords : allSpecies;
   const jsonString = JSON.stringify(dataToExport, null, 2);
-
   const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -653,7 +752,16 @@ function buildSidebar() {
   menuDiv.innerHTML = html;
 }
 
+function setActiveSidebar(label) {
+  document.querySelectorAll('.sidebar a').forEach(a => {
+    a.classList.toggle('active', a.textContent.includes(label));
+  });
+}
+
 function showHome() {
+  closeSidebarMobile();
+  setActiveSidebar('الصفحة الرئيسية');
+
   const tree = {};
   allSpecies.forEach(sp => {
     if (!tree[sp.kingdom]) tree[sp.kingdom] = {};
@@ -669,7 +777,10 @@ function showHome() {
         <div class="portal-header"><span>مملكة ${kingdom}</span><span>${kTotal} نوع</span></div>
         <div class="portal-body">
           ${Object.entries(groups).map(([grp, cnt]) =>
-            `<a href="javascript:void(0)" onclick="showGroup('${escapeHtml(kingdom)}', '${escapeHtml(grp)}')">◂ قسم ${grp} (${cnt})</a>`
+            `<a href="javascript:void(0)" onclick="showGroup('${escapeHtml(kingdom)}', '${escapeHtml(grp)}')">
+              <span>◂ قسم ${grp}</span>
+              <span class="count-pill">${cnt}</span>
+            </a>`
           ).join('')}
         </div>
       </div>`;
@@ -677,27 +788,39 @@ function showHome() {
   portalsHtml += '</div>';
 
   document.getElementById('mainView').innerHTML = `
+    <div class="wiki-tabs">
+      <div class="tab-group">
+        <button class="wiki-tab active" onclick="showHome()">الصفحة الرئيسية</button>
+        <button class="wiki-tab" onclick="showAllList()">فهرس جميع الأنواع (${allSpecies.length})</button>
+      </div>
+    </div>
+
     <div class="db-banner">
       <span><strong>حالة المصدر:</strong> ${dataSourceInfo}</span>
-      <button class="btn-action" style="padding:3px 9px; font-size:12px;" onclick="exportDatabaseToJson()">⬇️ تحميل نسخة JSON (${allSpecies.length} نوع)</button>
+      <button class="btn-action" style="padding:3px 9px; font-size:12px;" onclick="exportDatabaseToJson()">⬇️ تحميل JSON</button>
     </div>
+
     <div class="article-header">
       <h1>الصفحة الرئيسية</h1>
       <span style="font-size:13px; color:var(--text-muted);">إجمالي الأنواع الموثقة: <strong>${allSpecies.length}</strong></span>
     </div>
-    <p>مرحباً بك في <strong>موسوعة الكائنات الحية في العراق</strong>.</p>
+    <p>مرحباً بك في <strong>موسوعة الكائنات الحية في العراق</strong>، قاعدة بيانات مفتوحة لتوثيق التنوع الأحيائي العراقي وفق التصنيف العلمي المعتمد وحالة الحفظ العالمية.</p>
     <h2>بوابات الممالك والأقسام التصنيفية</h2>
     ${portalsHtml}
   `;
 }
 
 function showGroup(kingdom, group) {
+  closeSidebarMobile();
+  setActiveSidebar(group);
   const list = allSpecies.filter(s => s.kingdom === kingdom && s.taxon_group === group);
-  renderTableView(`مملكة ${kingdom} / ${group}`, list);
+  renderTableView(`مملكة ${kingdom} / ${group}`, list, 1);
 }
 
 function showAllList() {
-  renderTableView("جميع الكائنات الحية المسجلة", allSpecies);
+  closeSidebarMobile();
+  setActiveSidebar('جميع الكائنات');
+  renderTableView("جميع الكائنات الحية المسجلة", allSpecies, 1);
 }
 
 function handleSearch(query) {
@@ -709,13 +832,24 @@ function handleSearch(query) {
     (s.family && s.family.toLowerCase().includes(q)) ||
     s.description.toLowerCase().includes(q)
   );
-  renderTableView(`نتائج البحث عن: "${query}"`, results);
+  renderTableView(`نتائج البحث عن: "${query}"`, results, 1);
 }
 
-function renderTableView(title, list) {
-  const rowsHtml = list.map((sp, i) => `
+function renderTableView(title, list, page = 1) {
+  currentTitle = title;
+  currentList = list;
+  currentPage = page;
+
+  const totalPages = Math.ceil(list.length / ITEMS_PER_PAGE);
+  const start = (page - 1) * ITEMS_PER_PAGE;
+  const pageItems = list.slice(start, start + ITEMS_PER_PAGE);
+
+  const rowsHtml = pageItems.map((sp, i) => `
     <tr>
-      <td>${i + 1}</td>
+      <td>${start + i + 1}</td>
+      <td class="thumb-cell">
+        <img class="list-thumb" id="thumb-${sp.id}" src="${sp.image_url || ''}" alt="" loading="lazy">
+      </td>
       <td><a class="wiki-link" onclick="showArticle(${JSON.stringify(sp.id).replace(/"/g, '&quot;')})">${sp.arabic_name}</a></td>
       <td style="direction:ltr; text-align:left; font-style:italic;">${sp.scientific_name}</td>
       <td>${sp.taxon_group}</td>
@@ -723,29 +857,72 @@ function renderTableView(title, list) {
     </tr>
   `).join('');
 
+  let paginationHtml = '';
+  if (totalPages > 1) {
+    paginationHtml = '<div class="pagination">';
+    for (let p = 1; p <= totalPages; p++) {
+      paginationHtml += `<button class="page-btn ${p === page ? 'active' : ''}" onclick="renderTableView(currentTitle, currentList, ${p})">${p}</button>`;
+    }
+    paginationHtml += '</div>';
+  }
+
   document.getElementById('mainView').innerHTML = `
+    <div class="wiki-tabs">
+      <div class="tab-group">
+        <button class="wiki-tab" onclick="showHome()">الرئيسية</button>
+        <button class="wiki-tab active">قائمة التصنيف (${list.length})</button>
+      </div>
+    </div>
+
     <div class="breadcrumb"><span onclick="showHome()">الرئيسية</span> &laquo; ${title}</div>
     <div class="article-header">
       <h1>${title}</h1>
       <span style="font-size:13px; color:var(--text-muted);">العدد: ${list.length}</span>
     </div>
     ${list.length === 0 ? '<p>لا توجد نتائج مطابقة.</p>' : `
-    <table class="wiki-table">
-      <thead>
-        <tr>
-          <th style="width:50px;">#</th>
-          <th>الاسم العربي</th>
-          <th style="text-align:left;">الاسم العلمي</th>
-          <th>القسم</th>
-          <th>حالة الحفظ</th>
-        </tr>
-      </thead>
-      <tbody>${rowsHtml}</tbody>
-    </table>`}
+    <div class="table-responsive">
+      <table class="wiki-table">
+        <thead>
+          <tr>
+            <th style="width:45px;">#</th>
+            <th style="width:64px;">صورة</th>
+            <th>الاسم العربي</th>
+            <th style="text-align:left;">الاسم العلمي</th>
+            <th>القسم</th>
+            <th>الحفظ</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+    ${paginationHtml}`}
   `;
+
+  loadThumbnailsForList(pageItems);
+}
+
+async function loadThumbnailsForList(items) {
+  for (const sp of items) {
+    const imgEl = document.getElementById(`thumb-${sp.id}`);
+    if (!imgEl || sp.image_url) continue;
+
+    if (imageCache[sp.scientific_name]) {
+      if (imageCache[sp.scientific_name].url) {
+        imgEl.src = imageCache[sp.scientific_name].url;
+      }
+      continue;
+    }
+
+    const media = await fetchWikimediaImage(sp.scientific_name);
+    imageCache[sp.scientific_name] = media || { url: "" };
+    if (media && media.url && document.getElementById(`thumb-${sp.id}`)) {
+      document.getElementById(`thumb-${sp.id}`).src = media.url;
+    }
+  }
 }
 
 async function showArticle(id) {
+  closeSidebarMobile();
   const sp = allSpecies.find(s => s.id === id);
   if (!sp) return;
 
@@ -756,34 +933,53 @@ async function showArticle(id) {
   };
 
   document.getElementById('mainView').innerHTML = `
+    <div class="wiki-tabs">
+      <div class="tab-group">
+        <button class="wiki-tab active">مقالة</button>
+        <button class="wiki-tab" onclick="showGroup('${escapeHtml(sp.kingdom)}', '${escapeHtml(sp.taxon_group)}')">العودة إلى ${sp.taxon_group}</button>
+      </div>
+    </div>
+
     <div class="breadcrumb">
       <span onclick="showHome()">الرئيسية</span> &laquo;
       <span onclick="showGroup('${escapeHtml(sp.kingdom)}', '${escapeHtml(sp.taxon_group)}')">${sp.taxon_group}</span> &laquo;
       ${sp.arabic_name}
     </div>
+
     <div class="article-header">
       <h1>${sp.arabic_name}</h1>
       <span style="font-style:italic; color:var(--text-muted); font-size:17px;">${sp.scientific_name}</span>
     </div>
-    <table class="infobox">
-      <tr><th colspan="2">${sp.arabic_name}</th></tr>
-      <tr><td colspan="2" class="img-cell" id="taxoboxMedia"><div style="padding:20px; color:#666; font-size:13px;">جاري البحث عن صورة موثقة...</div></td></tr>
-      <tr><th colspan="2">حالة الحفظ</th></tr>
-      <tr><td colspan="2" class="status-box"><span class="iucn-badge ${sp.status}">${statusLabels[sp.status] || sp.status}</span></td></tr>
-      <tr><th colspan="2">التصنيف العلمي</th></tr>
-      <tr><td><strong>المملكة:</strong></td><td>${sp.kingdom}</td></tr>
-      <tr><td><strong>القسم / الطائفة:</strong></td><td>${sp.taxon_group}</td></tr>
-      ${sp.family ? `<tr><td><strong>الفصيلة:</strong></td><td>${sp.family}</td></tr>` : ''}
-      ${sp.genus ? `<tr><td><strong>الجنس:</strong></td><td style="font-style:italic;">${sp.genus}</td></tr>` : ''}
-      <tr><th colspan="2">الاسم العلمي</th></tr>
-      <tr><td colspan="2" style="text-align:center; font-style:italic; direction:ltr;">${sp.scientific_name}</td></tr>
-    </table>
-    <div class="article-body">
-      <p><strong>${sp.arabic_name}</strong> (الاسم العلمي: <em>${sp.scientific_name}</em>) هو نوع من الكائنات الحية المسجلة في العراق ضمن قسم <strong>${sp.taxon_group}</strong>.</p>
-      <h2>الوصف والبيئة</h2>
-      <p>${sp.description}</p>
+
+    <div class="article-layout">
+      <div class="article-body">
+        <p><strong>${sp.arabic_name}</strong> (الاسم العلمي: <em>${sp.scientific_name}</em>) هو نوع من الكائنات الحية المسجلة في العراق ضمن مملكة <strong>${sp.kingdom}</strong> وقسم <strong>${sp.taxon_group}</strong>.</p>
+        <h2>الوصف والبيئة</h2>
+        <p>${sp.description}</p>
+      </div>
+
+      <table class="infobox">
+        <tr><th colspan="2">${sp.arabic_name}</th></tr>
+        <tr>
+          <td colspan="2" class="img-cell" id="taxoboxMedia">
+            <div style="padding:20px; color:#666; font-size:13px;">جاري جلب الصورة من ويكيميديا...</div>
+          </td>
+        </tr>
+        <tr><th colspan="2">حالة الحفظ</th></tr>
+        <tr>
+          <td colspan="2" class="status-box">
+            <span class="iucn-badge ${sp.status}">${statusLabels[sp.status] || sp.status}</span>
+          </td>
+        </tr>
+        <tr><th colspan="2">التصنيف العلمي</th></tr>
+        <tr><td><strong>المملكة:</strong></td><td>${sp.kingdom}</td></tr>
+        <tr><td><strong>القسم / الطائفة:</strong></td><td>${sp.taxon_group}</td></tr>
+        ${sp.family ? `<tr><td><strong>الفصيلة:</strong></td><td>${sp.family}</td></tr>` : ''}
+        ${sp.genus ? `<tr><td><strong>الجنس:</strong></td><td style="font-style:italic;">${sp.genus}</td></tr>` : ''}
+        <tr><th colspan="2">الاسم العلمي</th></tr>
+        <tr><td colspan="2" style="text-align:center; font-style:italic; direction:ltr;">${sp.scientific_name}</td></tr>
+      </table>
     </div>
-    <div style="clear:both;"></div>
   `;
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -799,66 +995,79 @@ async function loadSpecimenMedia(sp) {
     const sourceLink = sp.image_source_url || sp.image_url;
     mediaContainer.innerHTML = `
       <img src="${sp.image_url}" alt="${sp.arabic_name}">
-      <div class="img-caption">${creditText}</div>
+      <div class="img-caption"><strong>الحقوق:</strong> ${creditText}</div>
       <a href="${sourceLink}" target="_blank" rel="noopener" class="btn-img-source">🔗 رابط الصورة والمصدر</a>
     `;
     return;
   }
 
-  if (imageCache[sp.scientific_name]) {
+  if (imageCache[sp.scientific_name] && imageCache[sp.scientific_name].url) {
     renderWikimediaResult(mediaContainer, imageCache[sp.scientific_name], sp.arabic_name);
     return;
   }
 
   const result = await fetchWikimediaImage(sp.scientific_name);
-  imageCache[sp.scientific_name] = result;
+  imageCache[sp.scientific_name] = result || { url: "" };
   renderWikimediaResult(mediaContainer, result, sp.arabic_name);
 }
 
 function renderWikimediaResult(container, media, altText) {
   if (!container) return;
   if (!media || !media.url) {
-    container.innerHTML = `<div style="padding:15px; color:#777; font-size:12.5px;">لا تتوفر صورة حرة لهذا النوع حالياً.</div>`;
+    container.innerHTML = `<div style="padding:15px; color:#777; font-size:12.5px;">لم يتم العثور على صورة لهذا النوع في ويكيميديا كومنز.</div>`;
     return;
   }
+
+  const licenseBadge = media.isPD ? "ملكية عامة (Public Domain)" : media.licenseShort;
   container.innerHTML = `
     <img src="${media.url}" alt="${altText}">
-    <div class="img-caption">${media.credit}</div>
-    <a href="${media.pageUrl}" target="_blank" rel="noopener" class="btn-img-source">🔗 رابط الصورة (${media.licenseShort})</a>
+    <div class="img-caption">
+      <strong>الحقوق:</strong> ${media.credit}<br>
+      <span style="color:#2d6a4f; font-size:11px;">الرخصة: ${licenseBadge}</span>
+    </div>
+    <a href="${media.pageUrl}" target="_blank" rel="noopener" class="btn-img-source">🔗 رابط الصورة على ويكيميديا</a>
   `;
 }
 
 async function fetchWikimediaImage(sciName) {
   if (!sciName) return null;
   try {
-    const endpoint = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(sciName)}&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=500&format=json&origin=*`;
-    const response = await fetch(endpoint);
-    const data = await response.json();
-    if (!data.query || !data.query.pages) return null;
+    const queries = [`"${sciName}"`, sciName];
 
-    const candidates = [];
-    for (const page of Object.values(data.query.pages)) {
-      if (!page.imageinfo || !page.imageinfo[0]) continue;
-      const info = page.imageinfo[0];
-      const thumbUrl = info.thumburl || info.url;
-      if (!thumbUrl || !/\.(jpg|jpeg|png|webp)$/i.test(thumbUrl)) continue;
+    for (const q of queries) {
+      const endpoint = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrnamespace=6&gsrlimit=15&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=500&format=json&origin=*`;
+      const response = await fetch(endpoint);
+      const data = await response.json();
+      if (!data.query || !data.query.pages) continue;
 
-      const meta = info.extmetadata || {};
-      const licenseShort = meta.LicenseShortName ? meta.LicenseShortName.value : "Wikimedia Commons";
-      const cleanArtist = stripHtml(meta.Artist ? meta.Artist.value : "غير محدد").trim() || "غير محدد";
-      const isPublicDomain = /public domain|cc0|pd-/i.test(licenseShort);
+      const candidates = [];
+      for (const page of Object.values(data.query.pages)) {
+        if (!page.imageinfo || !page.imageinfo[0]) continue;
+        const info = page.imageinfo[0];
+        const thumbUrl = info.thumburl || info.url;
+        if (!thumbUrl || !/\.(jpg|jpeg|png|webp)$/i.test(thumbUrl)) continue;
+        if (/map|range|distribution|icon|logo|flag|stamp|cladogram/i.test(page.title)) continue;
 
-      candidates.push({
-        url: thumbUrl,
-        pageUrl: info.descriptionurl || info.url,
-        licenseShort,
-        isPD: isPublicDomain,
-        credit: `Wikimedia Commons (${cleanArtist}), ${licenseShort}`
-      });
+        const meta = info.extmetadata || {};
+        const licenseShort = meta.LicenseShortName ? meta.LicenseShortName.value : "Wikimedia Commons";
+        const rawArtist = meta.Artist ? meta.Artist.value : "غير محدد";
+        const cleanArtist = stripHtml(rawArtist).replace(/\s+/g, ' ').trim() || "غير محدد";
+        const isPublicDomain = /public domain|cc0|pd-/i.test(licenseShort);
+
+        candidates.push({
+          url: thumbUrl,
+          pageUrl: info.descriptionurl || info.url,
+          licenseShort,
+          isPD: isPublicDomain,
+          credit: `Wikimedia Commons (${cleanArtist}), ${licenseShort}`
+        });
+      }
+
+      if (candidates.length > 0) {
+        return candidates.find(c => c.isPD) || candidates[0];
+      }
     }
-
-    if (candidates.length === 0) return null;
-    return candidates.find(c => c.isPD) || candidates[0];
+    return null;
   } catch (err) {
     console.error("Wikimedia API error:", err);
     return null;
