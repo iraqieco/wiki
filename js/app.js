@@ -202,13 +202,13 @@ const WikiApp = {
     this.pendingImageMeta = null;
     document.getElementById("editModalTitle").textContent = "تعديل / حذف الكائن";
     document.getElementById("deleteSpeciesBtn").style.display = "inline-block";
-    document.getElementById("editArabicName").value = sp.arabic_name === UNDEFINED_LABEL ? "" : sp.arabic_name;
-    document.getElementById("editSciName").value = sp.scientific_name === UNDEFINED_LABEL ? "" : sp.scientific_name;
-    document.getElementById("editKingdom").value = sp.kingdom === UNDEFINED_LABEL ? "" : sp.kingdom;
-    document.getElementById("editGroup").value = sp.taxon_group === UNDEFINED_LABEL ? "" : sp.taxon_group;
-    document.getElementById("editStatus").value = sp.status || "DD";
-    document.getElementById("editImageUrl").value = sp.image_url || "";
-    document.getElementById("editDesc").value = sp.description === UNDEFINED_LABEL ? "" : sp.description;
+    document.getElementById("editArabicName").value = sp.arabic_name === UNDEFINED_LABEL ? "" : (sp.arabic_name || sp.name_ar || "");
+    document.getElementById("editSciName").value = sp.scientific_name === UNDEFINED_LABEL ? "" : (sp.scientific_name || "");
+    document.getElementById("editKingdom").value = sp.kingdom === UNDEFINED_LABEL ? "" : (sp.kingdom || "");
+    document.getElementById("editGroup").value = sp.taxon_group === UNDEFINED_LABEL ? "" : (sp.taxon_group || sp.class || "");
+    document.getElementById("editStatus").value = sp.status || sp.conservation_status || "DD";
+    document.getElementById("editImageUrl").value = sp.image || sp.image_url || "";
+    document.getElementById("editDesc").value = sp.description === UNDEFINED_LABEL ? "" : (sp.description || sp.discretion || "");
     this.openModal("editModal", true);
   },
 
@@ -236,7 +236,7 @@ const WikiApp = {
         id: this.editingSpeciesId,
         scientific_name: sciName || arName,
         arabic_name: arName || sciName,
-        image_url: ""
+        image: ""
       };
       const media = await WikiMedia.getSpeciesMedia(sp, {
         ignoreDbImage: true,
@@ -287,11 +287,9 @@ const WikiApp = {
       kingdom: document.getElementById("editKingdom").value.trim() || UNDEFINED_LABEL,
       class: document.getElementById("editGroup").value.trim() || UNDEFINED_LABEL,
       conservation_status: document.getElementById("editStatus").value || "DD",
-      discretion: document.getElementById("editDesc").value.trim() || UNDEFINED_LABEL
+      discretion: document.getElementById("editDesc").value.trim() || UNDEFINED_LABEL,
+      image: imageUrl || null
     };
-    if (imageUrl) {
-      payload.image_url = imageUrl;
-    }
     try {
       if (this.isCreatingSpecies) {
         const created = await WikiDB.insertSpecies(payload);
