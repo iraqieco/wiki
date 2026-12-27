@@ -282,17 +282,15 @@ const WikiApp = {
     }
     const imageUrl = document.getElementById("editImageUrl").value.trim();
     const payload = {
-      arabic_name: document.getElementById("editArabicName").value.trim() || UNDEFINED_LABEL,
+      name_ar: document.getElementById("editArabicName").value.trim() || UNDEFINED_LABEL,
       scientific_name: document.getElementById("editSciName").value.trim() || UNDEFINED_LABEL,
       kingdom: document.getElementById("editKingdom").value.trim() || UNDEFINED_LABEL,
-      taxon_group: document.getElementById("editGroup").value.trim() || UNDEFINED_LABEL,
-      status: document.getElementById("editStatus").value || "DD",
-      image_url: imageUrl,
-      description: document.getElementById("editDesc").value.trim() || UNDEFINED_LABEL
+      class: document.getElementById("editGroup").value.trim() || UNDEFINED_LABEL,
+      conservation_status: document.getElementById("editStatus").value || "DD",
+      discretion: document.getElementById("editDesc").value.trim() || UNDEFINED_LABEL
     };
-    if (this.pendingImageMeta && imageUrl) {
-      payload.image_credit = this.pendingImageMeta.image_credit;
-      payload.image_source_url = this.pendingImageMeta.image_source_url;
+    if (imageUrl) {
+      payload.image_url = imageUrl;
     }
     try {
       if (this.isCreatingSpecies) {
