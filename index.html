@@ -60,7 +60,7 @@
     <div class="admin-actions">
       <button class="btn-primary" onclick="WikiApp.openAddSpeciesModal()">➕ إضافة كائن جديد</button>
       <button class="btn-action" onclick="WikiApp.openDbModalFromDrawer()">⚙️ إعدادات الربط</button>
-      <button class="btn-action" onclick="WikiDB.exportToJson()">⬇️ تصدير JSON</button>
+      <button class="btn-action" onclick="WikiDB.exportToJson()">⬇️ حفظ نسخة JSON</button>
       <button class="btn-action" onclick="WikiSEO.downloadSitemap()">🗺️ تنزيل Sitemap</button>
       <button class="btn-danger" onclick="WikiApp.logoutAdmin()">🚪 تسجيل الخروج</button>
     </div>
@@ -155,7 +155,10 @@
       </div>
       <div class="form-group">
         <label>رابط الصورة</label>
-        <input type="text" id="editImageUrl">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input type="text" id="editImageUrl" placeholder="اتركه فارغاً أو اضغط تبديل">
+          <button type="button" class="btn-action" id="replaceImageBtn" onclick="WikiApp.replaceEmptyImageFromWeb()">🔄 تبديل</button>
+        </div>
       </div>
       <div class="form-group">
         <label>الوصف</label>
