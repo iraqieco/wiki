@@ -1,14 +1,41 @@
 // js/media.js
 const WikiMedia = {
   cache: {},
+  STORAGE_KEY: "iraqi_wiki_media_cache_v1",
 
-  BLOCK_REGEX: /(map|range|distribution|icon|logo|flag|flying|stamp|cladogram|audio|ogg|mp3|wav|skull|skeleton|bone|bones|fossil|fossils|specimen|museum|taxidermy|mounted|xray|x-ray|jaw|teeth|tooth|femur|pelvis|horn|horns|antler|antlers|anatomy|diagram|illustration|drawing|painting|engraving|chart|graph|habitat|landscape|aerial|satellite|flock|colony|nest|tracks|footprint|scat|droppings|egg|eggs)/i,
+  BLOCK_REGEX: /(map|range|distribution|icon|logo|flag|stamp|cladogram|audio|ogg|mp3|wav|skull|skeleton|bone|bones|fossil|fossils|specimen|museum|taxidermy|mounted|xray|x-ray|jaw|teeth|tooth|femur|pelvis|horn|horns|antler|antlers|anatomy|diagram|illustration|drawing|painting|engraving|chart|graph|habitat|landscape|aerial|satellite|flock|colony|nest|tracks|footprint|scat|droppings|egg|eggs)/i,
 
   GOOD_REGEX: /(portrait|close-?up|macro|wildlife|wild|perched|standing|feeding|head|face|in_situ)/i,
 
-  async getSpeciesMedia(sp) {
+  loadPersistentCache() {
+    try {
+      const raw = localStorage.getItem(this.STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          this.cache = Object.assign({}, parsed, this.cache);
+        }
+      }
+    } catch (e) {}
+  },
+
+  savePersistentCache() {
+    try {
+      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.cache));
+    } catch (e) {}
+  },
+
+  getCacheKey(sp) {
+    if (sp && sp.id !== undefined && sp.id !== null) return `id:${sp.id}`;
+    const sci = sp && sp.scientific_name ? String(sp.scientific_name).trim().toLowerCase() : "";
+    return sci ? `sci:${sci}` : "";
+  },
+
+  async getSpeciesMedia(sp, options = {}) {
+    this.loadPersistentCache();
+
     const dbImage = sp && sp.image_url ? String(sp.image_url).trim() : "";
-    if (dbImage) {
+    if (dbImage && !options.ignoreDbImage) {
       const credit = sp.image_credit && String(sp.image_credit).trim()
         ? String(sp.image_credit).trim()
         : "عراقي إيكو";
@@ -20,21 +47,30 @@ const WikiMedia = {
           ? String(sp.image_source_url).trim()
           : dbImage,
         licenseShort: "عراقي إيكو",
-        isPD: false
+        isPD: false,
+        fromDb: true
       };
     }
 
-    const sci = sp.scientific_name;
+    const sci = sp && sp.scientific_name ? String(sp.scientific_name).trim() : "";
     if (!sci || sci === UNDEFINED_LABEL) return null;
 
-    if (this.cache[sci] !== undefined) return this.cache[sci];
+    const key = this.getCacheKey(sp);
+    if (!options.forceRefresh) {
+      if (key && this.cache[key]) return this.cache[key];
+      if (this.cache[sci]) return this.cache[sci];
+    }
 
-    let result = await this.fetchFromWikimedia(sci);
-    if (!result) result = await this.fetchFromINaturalist(sci);
-    if (!result) result = await this.fetchFromGBIF(sci);
+    let result = await this.fetchFromWikimedia(sci, options.excludeUrls || []);
+    if (!result) result = await this.fetchFromINaturalist(sci, options.excludeUrls || []);
+    if (!result) result = await this.fetchFromGBIF(sci, options.excludeUrls || []);
 
-    this.cache[sci] = result || null;
-    return result;
+    if (result) {
+      if (key) this.cache[key] = result;
+      this.cache[sci] = result;
+      this.savePersistentCache();
+    }
+    return result || null;
   },
 
   scoreSubject(text, isResearchGrade = false, isPD = false, width = 0, height = 0) {
@@ -46,7 +82,7 @@ const WikiMedia = {
     return score;
   },
 
-  async fetchFromWikimedia(sciName) {
+  async fetchFromWikimedia(sciName, excludeUrls = []) {
     try {
       const queries = [`"${sciName}"`, sciName];
       for (const q of queries) {
@@ -61,6 +97,7 @@ const WikiMedia = {
           const info = page.imageinfo[0];
           const url = info.thumburl || info.url;
           if (!url || !/\.(jpg|jpeg|png|webp)$/i.test(url)) continue;
+          if (excludeUrls.includes(url)) continue;
 
           const meta = info.extmetadata || {};
           const desc = this.stripHtml(meta.ImageDescription ? meta.ImageDescription.value : "");
@@ -93,7 +130,7 @@ const WikiMedia = {
     }
   },
 
-  async fetchFromINaturalist(sciName) {
+  async fetchFromINaturalist(sciName, excludeUrls = []) {
     try {
       const url = `https://api.inaturalist.org/v1/observations?taxon_name=${encodeURIComponent(sciName)}&photos=true&quality_grade=research&per_page=10`;
       const res = await fetch(url);
@@ -109,6 +146,8 @@ const WikiMedia = {
         if (this.BLOCK_REGEX.test(desc)) continue;
 
         const imgUrl = photo.url.replace("square", "large");
+        if (excludeUrls.includes(imgUrl)) continue;
+
         const license = (photo.license_code || "CC").toUpperCase();
         const user = (obs.user && (obs.user.name || obs.user.login)) || UNDEFINED_LABEL;
         const isPD = license === "CC0";
@@ -134,7 +173,7 @@ const WikiMedia = {
     }
   },
 
-  async fetchFromGBIF(sciName) {
+  async fetchFromGBIF(sciName, excludeUrls = []) {
     try {
       const spRes = await fetch(`https://api.gbif.org/v1/species/match?name=${encodeURIComponent(sciName)}`);
       const spData = await spRes.json();
@@ -147,7 +186,7 @@ const WikiMedia = {
       const candidates = [];
       for (const occ of mediaData.results) {
         const m = (occ.media || []).find(item => item.type === "StillImage" && item.identifier);
-        if (!m) continue;
+        if (!m || excludeUrls.includes(m.identifier)) continue;
 
         const text = `${m.title || ""} ${m.description || ""} ${occ.basisOfRecord || ""}`;
         if (this.BLOCK_REGEX.test(text) || /PRESERVED_SPECIMEN|FOSSIL_SPECIMEN/i.test(occ.basisOfRecord || "")) continue;
