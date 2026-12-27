@@ -287,7 +287,7 @@ const WikiApp = {
       kingdom: document.getElementById("editKingdom").value.trim() || UNDEFINED_LABEL,
       class: document.getElementById("editGroup").value.trim() || UNDEFINED_LABEL,
       conservation_status: document.getElementById("editStatus").value || "DD",
-      discretion: document.getElementById("editDesc").value.trim() || UNDEFINED_LABEL,
+      description: document.getElementById("editDesc").value.trim() || UNDEFINED_LABEL,
       image: imageUrl || null
     };
     try {
