@@ -24,16 +24,14 @@ jobs:
           python3 - <<'EOF'
           import json, os, urllib.request, urllib.parse
 
-          url = os.environ.get("SUPABASE_URL", "rmqtopxawrrgntcqqnpa").rstrip("/")
-          key = os.environ.get("SUPABASE_ANON_KEY", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtcXRvcHhhd3JyZ250Y3FxbnBhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI3OTIxMzQsImV4cCI6MjA5ODM2ODEzNH0.HoExHY9oNFdryWUC2u2UELLPfBNhH3P4L3zS03dvELA")
-          table = os.environ.get("SUPABASE_TABLE", "organisms")
-          base = os.environ.get("SITE_BASE_URL", "https://iraqieco.github.io/wiki/")
+          raw_url = (os.environ.get("SUPABASE_URL") or "https://rmqtopxawrrgntcqqnpa.supabase.co").strip().rstrip("/")
+          key = (os.environ.get("SUPABASE_ANON_KEY") or "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtcXRvcHhhd3JyZ250Y3FxbnBhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI3OTIxMzQsImV4cCI6MjA5ODM2ODEzNH0.HoExHY9oNFdryWUC2u2UELLPfBNhH3P4L3zS03dvELA").strip()
+          table = (os.environ.get("SUPABASE_TABLE") or "organisms").strip()
+          base = (os.environ.get("SITE_BASE_URL") or "https://iraqieco.github.io/wiki/").strip()
           if not base.endswith("/"):
               base += "/"
 
-          if not url or not key:
-              print("Missing SUPABASE_URL or SUPABASE_ANON_KEY; skipping.")
-              raise SystemExit(0)
+          url = raw_url if raw_url.startswith("http") else f"https://{raw_url}.supabase.co"
 
           req_url = f"{url}/rest/v1/{urllib.parse.quote(table)}?select=*"
           req = urllib.request.Request(req_url, headers={
