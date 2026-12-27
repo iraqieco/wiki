@@ -113,16 +113,19 @@ const WikiUI = {
     const start = (page - 1) * this.perPage;
     const slice = list.slice(start, start + this.perPage);
 
-    const rows = slice.map((sp, i) => `
+    const rows = slice.map((sp, i) => {
+      const thumbSrc = (sp.image || sp.image_url || "").trim();
+      return `
       <tr>
         <td>${start + i + 1}</td>
-        <td class="thumb-cell"><img class="list-thumb" id="thumb-${sp.id}" src="${WikiDB.escapeText(sp.image_url || "")}" alt="" loading="lazy"></td>
+        <td class="thumb-cell"><img class="list-thumb" id="thumb-${sp.id}" src="${WikiDB.escapeText(thumbSrc)}" alt="" loading="lazy"></td>
         <td><a class="wiki-link" onclick="WikiUI.renderSpecies(${JSON.stringify(sp.id)},true)">${WikiDB.escapeText(sp.arabic_name)}</a></td>
         <td style="direction:ltr;text-align:left;font-style:italic;">${WikiDB.escapeText(sp.scientific_name)}</td>
         <td>${WikiDB.escapeText(sp.taxon_group)}</td>
         <td><span class="iucn-badge ${WikiDB.escapeText(sp.status)}">${WikiDB.escapeText(sp.status)}</span></td>
       </tr>
-    `).join("");
+    `;
+    }).join("");
 
     let pager = "";
     if (totalPages > 1) {
@@ -160,7 +163,7 @@ const WikiUI = {
 
   async loadListThumbs(items) {
     for (const sp of items) {
-      if (sp.image_url) continue;
+      if ((sp.image || sp.image_url || "").trim()) continue;
       const el = document.getElementById(`thumb-${sp.id}`);
       if (!el) continue;
       const media = await WikiMedia.getSpeciesMedia(sp);
