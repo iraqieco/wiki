@@ -34,7 +34,8 @@ const WikiMedia = {
   async getSpeciesMedia(sp, options = {}) {
     this.loadPersistentCache();
 
-    const dbImage = sp && sp.image_url ? String(sp.image_url).trim() : "";
+    const rawDbImage = sp ? (sp.image || sp.image_url || "") : "";
+    const dbImage = String(rawDbImage).trim();
     if (dbImage && !options.ignoreDbImage) {
       const credit = sp.image_credit && String(sp.image_credit).trim()
         ? String(sp.image_credit).trim()
