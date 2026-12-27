@@ -4,6 +4,7 @@ const WikiApp = {
   pendingActionAfterAuth: null,
   editingSpeciesId: null,
   isCreatingSpecies: false,
+  pendingImageMeta: null,
   refreshTimer: null,
 
   async start() {
@@ -169,6 +170,7 @@ const WikiApp = {
     this.closeAdminDrawer();
     this.isCreatingSpecies = true;
     this.editingSpeciesId = null;
+    this.pendingImageMeta = null;
     document.getElementById("editModalTitle").textContent = "إضافة كائن جديد";
     document.getElementById("deleteSpeciesBtn").style.display = "none";
     document.getElementById("editArabicName").value = "";
@@ -197,6 +199,7 @@ const WikiApp = {
     const sp = allSpecies.find(s => String(s.id) === String(id));
     if (!sp) return;
     this.isCreatingSpecies = false;
+    this.pendingImageMeta = null;
     document.getElementById("editModalTitle").textContent = "تعديل / حذف الكائن";
     document.getElementById("deleteSpeciesBtn").style.display = "inline-block";
     document.getElementById("editArabicName").value = sp.arabic_name === UNDEFINED_LABEL ? "" : sp.arabic_name;
@@ -207,6 +210,51 @@ const WikiApp = {
     document.getElementById("editImageUrl").value = sp.image_url || "";
     document.getElementById("editDesc").value = sp.description === UNDEFINED_LABEL ? "" : sp.description;
     this.openModal("editModal", true);
+  },
+
+  async replaceEmptyImageFromWeb() {
+    const input = document.getElementById("editImageUrl");
+    const currentUrl = input.value.trim();
+    if (currentUrl) {
+      this.toast("الحقل غير فارغ؛ امسح الرابط أولاً لتبديل الصورة الخالية");
+      return;
+    }
+
+    const sciName = document.getElementById("editSciName").value.trim();
+    const arName = document.getElementById("editArabicName").value.trim();
+    if (!sciName && !arName) {
+      alert("أدخل الاسم اللاتيني أو العربي أولاً للبحث عن صورة.");
+      return;
+    }
+
+    const btn = document.getElementById("replaceImageBtn");
+    if (btn) btn.disabled = true;
+    this.toast("جاري البحث عن صورة بديلة...");
+
+    try {
+      const sp = {
+        id: this.editingSpeciesId,
+        scientific_name: sciName || arName,
+        arabic_name: arName || sciName,
+        image_url: ""
+      };
+      const media = await WikiMedia.getSpeciesMedia(sp, {
+        ignoreDbImage: true,
+        forceRefresh: true
+      });
+      if (!media || !media.url) {
+        alert("لم يتم العثور على صورة مناسبة من الإنترنت.");
+        return;
+      }
+      input.value = media.url;
+      this.pendingImageMeta = {
+        image_credit: media.credit || "",
+        image_source_url: media.pageUrl || media.url
+      };
+      this.toast("تم وضع الصورة البديلة؛ اضغط حفظ لتثبيتها");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   },
 
   async submitLogin() {
@@ -232,18 +280,24 @@ const WikiApp = {
       this.openModal("authModal", true);
       return;
     }
+    const imageUrl = document.getElementById("editImageUrl").value.trim();
     const payload = {
       arabic_name: document.getElementById("editArabicName").value.trim() || UNDEFINED_LABEL,
       scientific_name: document.getElementById("editSciName").value.trim() || UNDEFINED_LABEL,
       kingdom: document.getElementById("editKingdom").value.trim() || UNDEFINED_LABEL,
       taxon_group: document.getElementById("editGroup").value.trim() || UNDEFINED_LABEL,
       status: document.getElementById("editStatus").value || "DD",
-      image_url: document.getElementById("editImageUrl").value.trim(),
+      image_url: imageUrl,
       description: document.getElementById("editDesc").value.trim() || UNDEFINED_LABEL
     };
+    if (this.pendingImageMeta && imageUrl) {
+      payload.image_credit = this.pendingImageMeta.image_credit;
+      payload.image_source_url = this.pendingImageMeta.image_source_url;
+    }
     try {
       if (this.isCreatingSpecies) {
         const created = await WikiDB.insertSpecies(payload);
+        this.pendingImageMeta = null;
         this.modalStack = [];
         document.querySelectorAll(".modal").forEach(el => el.classList.remove("open"));
         WikiUI.buildSidebar();
@@ -254,12 +308,13 @@ const WikiApp = {
       } else {
         const id = this.editingSpeciesId;
         await WikiDB.updateSpecies(id, payload);
+        this.pendingImageMeta = null;
         this.modalStack = [];
         document.querySelectorAll(".modal").forEach(el => el.classList.remove("open"));
         WikiUI.buildSidebar();
         WikiUI.updateSyncBadge();
         WikiUI.renderSpecies(id, false);
-        this.toast("تم حفظ التعديل وتحديث الموقع تلقائياً");
+        this.toast("تم حفظ التعديل وتحديث البيانات");
       }
     } catch (e) {
       alert("تعذر الحفظ: " + (e.message || e));
@@ -276,12 +331,13 @@ const WikiApp = {
     if (!confirm("هل أنت متأكد من حذف هذا الكائن نهائياً؟")) return;
     try {
       await WikiDB.deleteSpecies(id);
+      this.pendingImageMeta = null;
       this.modalStack = [];
       document.querySelectorAll(".modal").forEach(el => el.classList.remove("open"));
       WikiUI.buildSidebar();
       WikiUI.updateSyncBadge();
       WikiRouter.resetHome();
-      this.toast("تم حذف الكائن وتحديث الموقع تلقائياً");
+      this.toast("تم حذف الكائن");
     } catch (e) {
       alert("تعذر الحذف: " + (e.message || e));
     }
