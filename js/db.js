@@ -133,7 +133,9 @@ const WikiDB = {
       const kingRaw = r.kingdom ?? r.kingdom_ar;
       const groupRaw = r.taxon_group ?? r.class_name ?? r.class ?? r.group ?? r.category ?? r.type;
       const statusRaw = r.status ?? r.iucn ?? r.iucn_status ?? r.conservation_status;
-      const descRaw = r.description ?? r.desc ?? r.bio ?? r.notes ?? r.summary;
+      const descRaw = r.description ?? r.desc ?? r.bio ?? r.notes ?? r.summary ?? r.discretion;
+      const imgRaw = r.image ?? r.image_url ?? "";
+      const imgStr = imgRaw ? String(imgRaw).trim() : "";
 
       const kingdomNorm = this.mapKingdomName(this.cleanField(kingRaw));
       const groupNorm = this.mapGroupName(this.cleanField(groupRaw));
@@ -148,7 +150,8 @@ const WikiDB = {
         taxon_group: groupNorm,
         status: statusNorm,
         description: this.cleanField(descRaw),
-        image_url: r.image_url ? String(r.image_url).trim() : "",
+        image: imgStr,
+        image_url: imgStr,
         image_credit: r.image_credit ? String(r.image_credit).trim() : "",
         image_source_url: r.image_source_url ? String(r.image_source_url).trim() : ""
       };
